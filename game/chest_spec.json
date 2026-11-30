@@ -1,0 +1,26 @@
+{
+  "fresh": true,
+  "width": 12,
+  "height": 7,
+  "style": "lineless",
+  "palette": {
+    "W": "#FFFFFF",
+    "B": "#000000"
+  },
+  "ops": [
+    {
+      "op": "grid",
+      "x": 0,
+      "y": 0,
+      "rows": [
+        ".WWWWWWWWWW.",
+        "WBBBBBBBBBBW",
+        "WBBBBWWBBBBW",
+        "WWWWWWWWWWWW",
+        "WBBBBWWBBBBW",
+        "WBBBBBBBBBBW",
+        ".WWWWWWWWWW."
+      ]
+    }
+  ]
+}
