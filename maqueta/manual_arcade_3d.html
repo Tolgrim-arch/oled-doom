@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OLED-DOOM — Manual 3D Interactivo (Pieza 1 a Pieza 12)</title>
+  <style>
+    :root {
+      --background: #f5f5f2;
+      --card: #ffffff;
+      --foreground: #111111;
+      --muted-foreground: #555555;
+      --border: #d4d4ce;
+      --primary: #111111;
+      --primary-foreground: #ffffff;
+      --secondary: #e8e8e2;
+      --secondary-foreground: #111111;
+      --chart-1: #2563eb;
+      --chart-2: #d97706;
+      --chart-3: #16a34a;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2 { margin: 0; }
+    p, ol, ul { margin: 0; }
+    ol, ul { padding-left: 1.25rem; }
+    .list-decimal { list-style: decimal; }
+    .pl-4 { padding-left: 1rem; }
+    .sticky { position: sticky; top: 0; z-index: 30; }
+    .top-0 { top: 0; }
+    .z-30 { z-index: 30; }
+    .m-0 { margin: 0; }
+    .p-0 { padding: 0; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .max-w-6xl { max-width: 72rem; margin-left: auto; margin-right: auto; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pb-0\.5 { padding-bottom: 0.125rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-0\.5 { margin-bottom: 0.125rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .flex { display: flex; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-x-4 { column-gap: 1rem; }
+    .gap-y-1\.5 { row-gap: 0.375rem; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .w-full { width: 100%; }
+    .w-9 { width: 2.25rem; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[180px\] { min-width: 180px; }
+    .min-w-\[200px\] { min-width: 200px; }
+    .shrink-0 { flex-shrink: 0; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-hidden { overflow: hidden; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .border { border: 1px solid var(--border); }
+    .border-2 { border: 2px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-b { border-bottom: 1px solid var(--border); }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-black { font-weight: 900; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .leading-tight { line-height: 1.25; }
+    .underline { text-decoration: underline; }
+    .cursor-pointer { cursor: pointer; }
+    .hidden { display: none; }
+    .absolute { position: absolute; }
+    .left-2\.5 { left: 0.625rem; }
+    .bottom-2 { bottom: 0.5rem; }
+    .opacity-80 { opacity: 0.8; }
+    .opacity-85 { opacity: 0.85; }
+    .pointer-events-none { pointer-events: none; }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--foreground\)\] { border-color: var(--foreground); }
+    button { background: transparent; color: inherit; font: inherit; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    @media (min-width: 640px) {
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- Barra superior de pasos -->
+  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-3 py-2.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 text-xs font-black tracking-widest border-2 border-[var(--foreground)] uppercase">OLED-DOOM 3D</span>
+        <span class="text-xs sm:text-sm font-semibold truncate">Manual interactivo · Pieza 1 a 12</span>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs">
+        <button id="btnPrevStep" type="button" class="px-2.5 py-1 font-bold rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer disabled:opacity-40">← Anterior</button>
+        <button id="btnNextStep" type="button" class="px-2.5 py-1 font-bold rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer disabled:opacity-40">Siguiente →</button>
+      </div>
+    </div>
+
+    <nav id="stepTabs" class="max-w-6xl mx-auto mt-2 flex items-center gap-1 overflow-x-auto whitespace-nowrap pb-0.5 text-xs">
+      <button type="button" data-step="0" class="step-tab px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Paso 1 · Agujeros</button>
+      <button type="button" data-step="1" class="step-tab px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Paso 2 · Cajón</button>
+      <button type="button" data-step="2" class="step-tab px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Paso 3 · Base</button>
+      <button type="button" data-step="3" class="step-tab px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Paso 4 · Frente/Techo</button>
+      <button type="button" data-step="4" class="step-tab px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Paso 5 · Topes</button>
+      <button type="button" data-step="5" class="step-tab px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Paso 6 · Cerrar caja</button>
+      <button type="button" data-step="6" class="step-tab px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Paso 7 · Electrónica</button>
+      <button type="button" data-step="7" class="step-tab px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Paso 8 · Cierre final</button>
+      <button type="button" data-step="8" class="step-tab px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Completa 360°</button>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 py-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Visor 3D -->
+      <section class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <!-- Barra de vistas rápidas y zoom -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border)] text-xs">
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" data-cam="front" class="cam-btn px-2 py-1 rounded border border-[var(--border)] font-semibold cursor-pointer">3/4 Frente</button>
+            <button type="button" data-cam="back" class="cam-btn px-2 py-1 rounded border border-[var(--border)] font-semibold cursor-pointer">3/4 Atrás</button>
+            <button type="button" data-cam="side" class="cam-btn px-2 py-1 rounded border border-[var(--border)] font-semibold cursor-pointer">Costado</button>
+            <button type="button" data-cam="top" class="cam-btn px-2 py-1 rounded border border-[var(--border)] font-semibold cursor-pointer">Arriba</button>
+            <button type="button" data-cam="inside" class="cam-btn px-2 py-1 rounded border border-[var(--border)] font-semibold cursor-pointer">Por dentro</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="btnZoomOut" type="button" class="px-2 py-1 rounded border border-[var(--border)] font-bold cursor-pointer" title="Alejar">−</button>
+            <button id="btnZoomIn" type="button" class="px-2 py-1 rounded border border-[var(--border)] font-bold cursor-pointer" title="Acercar">+</button>
+          </div>
+        </div>
+
+        <!-- Lienzo WebGL + Overlay 2D -->
+        <div id="canvasWrap" class="canvas-wrap">
+          <canvas id="glCanvas"></canvas>
+          <canvas id="hudCanvas" style="pointer-events:none;"></canvas>
+          <div class="absolute left-2.5 bottom-2 text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] opacity-85 pointer-events-none">
+            Arrastra para girar · Rueda para zoom · Toca un número
+          </div>
+        </div>
+
+        <!-- Controles de animación y visibilidad -->
+        <div class="px-3 py-2.5 border-t border-[var(--border)] space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-2 flex-1 min-w-[200px] font-semibold">
+              <span>Separar / Encajar:</span>
+              <input id="rngExplode" type="range" min="0" max="100" value="0" class="flex-1 accent-[var(--primary)]" />
+              <span id="lblExplode" class="font-mono w-9 text-right">0%</span>
+            </label>
+            <button id="btnAnimate" type="button" class="px-3 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-bold cursor-pointer">
+              ▶ Animar encaje
+            </button>
+          </div>
+
+          <div id="mechSliders" class="flex flex-wrap items-center gap-4">
+            <label id="wrapDrawer" class="flex items-center gap-2 flex-1 min-w-[180px] font-semibold">
+              <span>Abrir cajón (9+10):</span>
+              <input id="rngDrawer" type="range" min="0" max="100" value="0" class="flex-1 accent-[var(--primary)]" />
+            </label>
+            <label id="wrapLid" class="flex items-center gap-2 flex-1 min-w-[180px] font-semibold">
+              <span>Abrir tapa (11):</span>
+              <input id="rngLid" type="range" min="0" max="100" value="0" class="flex-1 accent-[var(--primary)]" />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 border-t border-[var(--border)]">
+            <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
+              <input id="chkLabels" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Números (1–12)</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
+              <input id="chkKraft" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Cartulina en L (azul)</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
+              <input id="chkHideRight" type="checkbox" class="accent-[var(--primary)]" />
+              <span>Ocultar costado derecho (1)</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
+              <input id="chkXray" type="checkbox" class="accent-[var(--primary)]" />
+              <span>Rayos X</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel derecho de instrucciones e inspector -->
+      <aside class="lg:col-span-4 space-y-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+            <h1 id="stepTitle" class="text-base font-black leading-tight"></h1>
+            <span id="stepBadge" class="text-xs font-mono px-2 py-0.5 rounded border border-[var(--border)] shrink-0"></span>
+          </div>
+          <ol id="stepBullets" class="list-decimal pl-4 space-y-1.5 text-xs text-[var(--muted-foreground)]"></ol>
+          <div class="border border-[var(--border)] rounded p-2.5 text-xs">
+            <div class="font-black mb-0.5">Dónde va pegado en este paso</div>
+            <p id="stepGlue" class="text-[var(--muted-foreground)]"></p>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-black uppercase tracking-wider">Piezas en este paso (toca para resaltar)</h2>
+            <button id="btnClearSel" type="button" class="text-xs underline text-[var(--muted-foreground)] cursor-pointer hidden">Limpiar</button>
+          </div>
+          <div id="pieceList" class="space-y-1.5 text-xs"></div>
+          <div id="pieceDetail" class="border-t border-[var(--border)] pt-2 text-xs text-[var(--muted-foreground)] hidden"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =====================================================================
+      // 1. DEFINICIÓN DE PIEZAS (1 a 12 + componentes) Y GEOMETRÍA 3D EXACTA
+      //    Sistema: X = 0 (atrás) -> 19.0 (frente)
+      //             Y = 0 (abajo) -> 24.5 (arriba)
+      //             Z = 0 (izq)   -> 14.0 (der)
+      // =====================================================================
+      const PIECE_META = {
+        p1a:   { num: '1',  name: 'Pieza 1 · Costado izquierdo', size: '19.0 × 24.5 cm', info: 'Va acostado primero en la mesa para armar encima las Piezas 2, 3 y 12.' },
+        p1b:   { num: '1',  name: 'Pieza 1 · Costado derecho',   size: '19.0 × 24.5 cm', info: 'Tapa la caja por la derecha en el Paso 6, alineando todas las esquinas.' },
+        p2:    { num: '2',  name: 'Pieza 2 · Piso',              size: '13.6 × 19.0 cm', info: 'Piso exterior abajo (entre las dos Pieza 1). Usa papel fino por dentro para que el cajón deslice.' },
+        p3:    { num: '3',  name: 'Pieza 3 · Frente de abajo',   size: '13.6 × 9.1 cm',  info: 'Va parada al frente, apoyada ENCIMA de la Pieza 2.' },
+        p4:    { num: '4',  name: 'Pieza 4 · Panel joystick',    size: '13.6 × 8.1 cm',  info: 'Apoya su borde delantero encima de la Pieza 3 y el trasero toca la Pieza 5.' },
+        p5:    { num: '5',  name: 'Pieza 5 · Pantalla y sonido', size: '13.6 × 8.3 cm',  info: 'Inclinada hacia atrás. ¡Los hoyitos del sonido van ARRIBA!' },
+        p6:    { num: '6',  name: 'Pieza 6 · Techito',           size: '13.6 × 3.8 cm',  info: 'Sale hacia adelante encima de la pantalla (entre Pieza 5 y Pieza 7).' },
+        p7:    { num: '7',  name: 'Pieza 7 · Cartel OLED-DOOM',  size: '13.6 × 4.1 cm',  info: 'Cierra el frente de arriba entre la Pieza 6 y la Pieza 8.' },
+        p8:    { num: '8',  name: 'Pieza 8 · Techo',             size: '13.6 × 10.5 cm', info: 'Tapa de arriba; adelante une con Pieza 7 y atrás apoya sobre Pieza 12.' },
+        p9:    { num: '9',  name: 'Pieza 9 · Base del cajón',    size: '13.0 × 18.2 cm', info: 'Desliza sobre el piso (Pieza 2) dejando 3 mm libres por cada lado.' },
+        p10:   { num: '10', name: 'Pieza 10 · Espalda del cajón',size: '13.4 × 5.0 cm',  info: 'Pegada a 90° atrás de la Pieza 9 (sobra 2 mm por lado). Lleva huecos USB y pilas.' },
+        p11:   { num: '11', name: 'Pieza 11 · Tapa de atrás',    size: '13.6 × 18.9 cm', info: 'Desmontable: apoya arriba de la Pieza 10 y frena contra los topes y la Pieza 12.' },
+        p12:   { num: '12', name: 'Pieza 12 · Refuerzo arriba',  size: '13.6 × 1.5 cm',  info: 'Va pegada arriba atrás, metida 2 mm desde el techo y 2 mm desde atrás.' },
+        stops: { num: 'T',  name: 'Topes internos tapa (×2)',    size: '0.8 × 17.0 cm',  info: 'Se pegan dentro de ambas Pieza 1, metidos 2 mm hacia adentro y dejando 5.5 cm libres abajo.' },
+        p4_rail_l: { num: 'R', name: 'Repisitas bajo Pieza 4 (×2)', size: '1.0 × 7.0 cm', info: 'Dos tiritas de cartón sobrante pegadas dentro de cada Pieza 1 justo debajo de la Pieza 4 para que no se hunda al disparar.' },
+        elec_tray: { num: 'E', name: 'Arduino Mega + Protoboard', size: 'En Pieza 9',    info: 'Apoyados entre topes de cartón (SIN cola fría). El USB y Jack DC miran a Pieza 10.' },
+        elec_front:{ num: 'E', name: 'OLED + Buzzer + Joystick',  size: 'En Piezas 4 y 5',info: 'OLED y buzzer detrás de Pieza 5; joystick debajo de Pieza 4 con puente o amarras.' },
+        bat:   { num: '6P', name: 'Portapilas 6×AA (afuera)',    size: 'Externo atrás',  info: 'Queda afuera atrás para cambiar pilas sin abrir la cabina.' }
+      };
+
+      const STEPS = [
+        {
+          title: 'Paso 1 · Hacer agujeros antes de pegar',
+          badge: '1 / 9',
+          cam: { yaw: 0.35, pitch: 0.42, dist: 34, target: [11, 10, 7] },
+          pieces: ['p4', 'p5', 'p10'],
+          highlight: ['p4', 'p5', 'p10'],
+          showKraft: false, showDrawer: false, showLid: false, hideRightDefault: false,
+          bullets: [
+            'En Pieza 4: círculo de 2.8 cm al centro para el joystick.',
+            'En Pieza 5: rectángulo solo del vidrio (~2.4×1.4 cm) + 5–7 hoyitos arriba a la derecha.',
+            'En Pieza 10: huecos para USB y pilas, más curvita arriba para jalar con el dedo.'
+          ],
+          glue: 'Todavía no pegues nada. Haz todos los agujeros con las piezas planas sobre la mesa.'
+        },
+        {
+          title: 'Paso 2 · Armar el cajón (Pieza 9 + 10)',
+          badge: '2 / 9',
+          cam: { yaw: -2.35, pitch: 0.48, dist: 28, target: [8.5, 2.5, 7] },
+          pieces: ['p9', 'p10', 'elec_tray'],
+          highlight: ['p9', 'p10'],
+          showKraft: true, showDrawer: false, showLid: false, hideRightDefault: false,
+          bullets: [
+            'Pega la Pieza 10 parada a 90° atrás de la Pieza 9 (sobran 2 mm por cada lado).',
+            'Refuerza el ángulo por dentro con cartulina en "L" (sin tapar los huecos).',
+            'Apoya Arduino y Protoboard y pega pedacitos de cartón alrededor como topes (SIN cola fría en las placas).'
+          ],
+          glue: 'Pieza 10 se pega al borde trasero de Pieza 9. Los topes se pegan solo al cartón de Pieza 9.'
+        },
+        {
+          title: 'Paso 3 · Empezar la caja sobre Pieza 1',
+          badge: '3 / 9',
+          cam: { yaw: 0.65, pitch: 0.35, dist: 36, target: [9.5, 11.5, 7] },
+          pieces: ['p1a', 'p2', 'p3', 'p12', 'p9', 'p10'],
+          highlight: ['p2', 'p3', 'p12'],
+          showKraft: true, showDrawer: true, showLid: false, hideRightDefault: false,
+          bullets: [
+            'Acuesta una Pieza 1. Pega Pieza 2 (piso) abajo usando papel fino bien aplastado.',
+            'Pega Pieza 3 parada al frente, apoyada ENCIMA de la Pieza 2.',
+            'Pega Pieza 12 arriba atrás y prueba deslizar el cajón (Pieza 9+10) con el control de abajo.'
+          ],
+          glue: 'Pieza 2 toca a Pieza 1 abajo. Pieza 3 toca a Pieza 1 y apoya encima de Pieza 2. Pieza 12 va corrida 2 mm abajo y adentro.'
+        },
+        {
+          title: 'Paso 4 · Pegar el frente y el techo',
+          badge: '4 / 9',
+          cam: { yaw: 0.72, pitch: 0.32, dist: 36, target: [10, 14, 7] },
+          pieces: ['p1a', 'p2', 'p3', 'p12', 'p4_rail_l', 'p4', 'p5', 'p6', 'p7', 'p8'],
+          highlight: ['p4_rail_l', 'p4', 'p5', 'p6', 'p7', 'p8'],
+          showKraft: true, showDrawer: false, showLid: false, hideRightDefault: false,
+          bullets: [
+            'Pega primero una tirita de cartón (R, 1×7 cm) dentro de Pieza 1 justo debajo de donde va Pieza 4 (para que no se hunda al disparar).',
+            'Pega en orden: Pieza 4 → Pieza 5 (hoyitos arriba) → Pieza 6 → Pieza 7 → Pieza 8, afirmando cada una por fuera con 2 tiritas de cinta mientras seca.',
+            'Refuerza por dentro las uniones 3–4 y 4–5 (y el resto) con cartulina en "L".'
+          ],
+          glue: 'Todas van contra la cara interna de Pieza 1. La Pieza 4 apoya además sobre la repisita R; al cerrar con la segunda Pieza 1 todo queda rígido.'
+        },
+        {
+          title: 'Paso 5 · Topes para la tapa de atrás',
+          badge: '5 / 9',
+          cam: { yaw: -2.45, pitch: 0.25, dist: 34, target: [5, 13, 7] },
+          pieces: ['p1a', 'p1b', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p12', 'p4_rail_l', 'stops'],
+          highlight: ['stops'],
+          showKraft: false, showDrawer: false, showLid: false, hideRightDefault: false,
+          bullets: [
+            'Corta 2 tiritas de cartón sobrante (0.8 × 17 cm).',
+            'Pega una por dentro de CADA Pieza 1, metida 1 grosor de cartón (2 mm) hacia adentro desde el borde trasero.',
+            'Deja libres los 5.5 cm de abajo para que el cajón entre sin chocar.'
+          ],
+          glue: 'Los topes van pegados por la cara interna trasera de ambas Pieza 1, justo debajo de la Pieza 12.'
+        },
+        {
+          title: 'Paso 6 · Cerrar con la segunda Pieza 1',
+          badge: '6 / 9',
+          cam: { yaw: 0.78, pitch: 0.34, dist: 36, target: [9.5, 12, 7] },
+          pieces: ['p1a', 'p1b', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p12', 'p4_rail_l', 'stops'],
+          highlight: ['p1b'],
+          showKraft: true, showDrawer: false, showLid: false, hideRightDefault: false,
+          bullets: [
+            'Pon cola fría en todos los bordes libres de las Piezas 2, 3, 4, 5, 6, 7, 8 y 12.',
+            'Baja la segunda Pieza 1 encima haciendo calzar todas las esquinas.',
+            'Prensa por fuera con cinta de papel (masking) y deja secar 1 a 2 horas.'
+          ],
+          glue: 'La segunda Pieza 1 lleva por dentro su tope trasero (T) y su repisita (R) bajo la Pieza 4; al secar, toda la cabina queda firme.'
+        },
+        {
+          title: 'Paso 7 · Poner pantalla, sonido y joystick',
+          badge: '7 / 9',
+          cam: { yaw: -2.25, pitch: 0.35, dist: 32, target: [11, 13, 7] },
+          pieces: ['p1a', 'p1b', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p12', 'p4_rail_l', 'stops', 'elec_front'],
+          highlight: ['elec_front'],
+          showKraft: false, showDrawer: false, showLid: false, hideRightDefault: true,
+          bullets: [
+            'Pantalla OLED: céntrala detrás de Pieza 5, con 2 topes laterales y cinta de papel atrás.',
+            'Buzzer: detrás de los hoyitos de Pieza 5, con cinta por los bordes (sin tapar el centro).',
+            'Joystick: por debajo de Pieza 4 (pines hacia atrás), sujeto con puente de cartón o amarras.'
+          ],
+          glue: 'Nada de cola fría en la electrónica. El costado derecho se oculta aquí para que veas por dentro.'
+        },
+        {
+          title: 'Paso 8 · Meter cajón, cerrar tapa y 6 pilas',
+          badge: '8 / 9',
+          cam: { yaw: -2.42, pitch: 0.32, dist: 38, target: [6, 11, 7] },
+          pieces: ['p1a', 'p1b', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p4_rail_l', 'stops', 'elec_tray', 'elec_front', 'bat'],
+          highlight: ['p9', 'p10', 'p11', 'bat'],
+          showKraft: false, showDrawer: true, showLid: true, hideRightDefault: false,
+          bullets: [
+            'Enchufa los cables de 20 cm al Arduino/Protoboard y desliza el cajón (Pieza 9+10) sobre la Pieza 2.',
+            'Cierra con la Pieza 11 (apoya arriba de Pieza 10 y contra los topes y Pieza 12) usando velcro o lengüeta.',
+            'Enchufa el portapilas de 6 pilas afuera en el hueco de la Pieza 10.'
+          ],
+          glue: 'Usa los deslizadores de abajo para abrir y cerrar el cajón (9+10) y la tapa (11) en 3D.'
+        },
+        {
+          title: 'Vista completa 360° (armada)',
+          badge: '9 / 9',
+          cam: { yaw: 0.7, pitch: 0.32, dist: 37, target: [9.5, 12, 7] },
+          pieces: ['p1a', 'p1b', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p4_rail_l', 'stops', 'elec_tray', 'elec_front', 'bat'],
+          highlight: [],
+          showKraft: true, showDrawer: true, showLid: true, hideRightDefault: false,
+          bullets: [
+            'Gira libremente la cabina para revisar cualquier esquina antes o durante el armado.',
+            'Activa Rayos X u Ocultar costado derecho para inspeccionar el interior.',
+            'Toca cualquier número (1–12) en el 3D o en la lista para ver sus medidas y dónde apoya.'
+          ],
+          glue: 'Todas las piezas transversales miden 13.6 cm de ancho y calzan exacto entre las dos Pieza 1.'
+        }
+      ];
+
+      // =====================================================================
+      // 2. CONSTRUCTORES DE MALLAS 3D (TRIÁNGULOS + ARISTAS + NORMALES)
+      // =====================================================================
+      function createMeshCollector() {
+        const pos = [];
+        const nor = [];
+        const edgePos = [];
+
+        function pushTri(a, b, c, n) {
+          pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+          nor.push(n[0], n[1], n[2], n[0], n[1], n[2], n[0], n[1], n[2]);
+        }
+
+        function computeNormal(a, b, c) {
+          const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+          const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+          let nx = uy * vz - uz * vy;
+          let ny = uz * vx - ux * vz;
+          let nz = ux * vy - uy * vx;
+          const len = Math.hypot(nx, ny, nz) || 1;
+          return [nx / len, ny / len, nz / len];
+        }
+
+        function addQuad(a, b, c, d) {
+          const n = computeNormal(a, b, c);
+          pushTri(a, b, c, n);
+          pushTri(a, c, d, n);
+        }
+
+        function addTri(a, b, c) {
+          const n = computeNormal(a, b, c);
+          pushTri(a, b, c, n);
+        }
+
+        function addEdge(a, b) {
+          edgePos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+        }
+
+        function addBox(x0, y0, z0, x1, y1, z1) {
+          const v000 = [x0, y0, z0], v100 = [x1, y0, z0], v110 = [x1, y1, z0], v010 = [x0, y1, z0];
+          const v001 = [x0, y0, z1], v101 = [x1, y0, z1], v111 = [x1, y1, z1], v011 = [x0, y1, z1];
+          addQuad(v001, v101, v111, v011); // +Z
+          addQuad(v100, v000, v010, v110); // -Z
+          addQuad(v101, v100, v110, v111); // +X
+          addQuad(v000, v001, v011, v010); // -X
+          addQuad(v011, v111, v110, v010); // +Y
+          addQuad(v000, v100, v101, v001); // -Y
+
+          addEdge(v000, v100); addEdge(v100, v110); addEdge(v110, v010); addEdge(v010, v000);
+          addEdge(v001, v101); addEdge(v101, v111); addEdge(v111, v011); addEdge(v011, v001);
+          addEdge(v000, v001); addEdge(v100, v101); addEdge(v110, v111); addEdge(v010, v011);
+        }
+
+        // Prisma orientado entre p0(x0,y0) y p1(x1,y1), con espesor hacia adentro `t`, ancho Z [z0, z1]
+        function addSlopedPanel(x0, y0, x1, y1, t, z0, z1) {
+          const dx = x1 - x0, dy = y1 - y0;
+          const len = Math.hypot(dx, dy) || 1;
+          // Normal hacia adentro del gabinete
+          const nx = (-dy / len) * t;
+          const ny = (dx / len) * t;
+
+          const a0 = [x0, y0, z0], b0 = [x1, y1, z0], c0 = [x1 + nx, y1 + ny, z0], d0 = [x0 + nx, y0 + ny, z0];
+          const a1 = [x0, y0, z1], b1 = [x1, y1, z1], c1 = [x1 + nx, y1 + ny, z1], d1 = [x0 + nx, y0 + ny, z1];
+
+          addQuad(a1, b1, c1, d1);
+          addQuad(b0, a0, d0, c0);
+          addQuad(a0, a1, b1, b0);
+          addQuad(b0, b1, c1, c0);
+          addQuad(c0, c1, d1, d0);
+          addQuad(d0, d1, a1, a0);
+
+          addEdge(a0, b0); addEdge(b0, c0); addEdge(c0, d0); addEdge(d0, a0);
+          addEdge(a1, b1); addEdge(b1, c1); addEdge(c1, d1); addEdge(d1, a1);
+          addEdge(a0, a1); addEdge(b0, b1); addEdge(c0, c1); addEdge(d0, d1);
+        }
+
+        // Extrusión exacta de Pieza 1 (8 vértices CCW en XY, Z0..Z1)
+        function addSideWall(z0, z1) {
+          const pts = [
+            [0, 0], [19, 0], [19, 9.5], [11, 11],
+            [8, 19], [11.5, 20.5], [10.5, 24.5], [0, 24.5]
+          ];
+          const tris = [
+            [0, 1, 2], [0, 2, 3], [0, 3, 4],
+            [0, 4, 7], [7, 4, 5], [7, 5, 6]
+          ];
+          // Cara +Z (normal 0,0,1)
+          for (const [i, j, k] of tris) {
+            addTri([pts[i][0], pts[i][1], z1], [pts[j][0], pts[j][1], z1], [pts[k][0], pts[k][1], z1]);
+          }
+          // Cara -Z (normal 0,0,-1)
+          for (const [i, j, k] of tris) {
+            addTri([pts[i][0], pts[i][1], z0], [pts[k][0], pts[k][1], z0], [pts[j][0], pts[j][1], z0]);
+          }
+          // Bordes perimetrales
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            const q = pts[(i + 1) % pts.length];
+            const p0 = [p[0], p[1], z0], q0 = [q[0], q[1], z0];
+            const p1 = [p[0], p[1], z1], q1 = [q[0], q[1], z1];
+            addQuad(p0, q0, q1, p1);
+            addEdge(p0, q0);
+            addEdge(p1, q1);
+            addEdge(p0, p1);
+          }
+        }
+
+        function finish() {
+          return {
+            positions: new Float32Array(pos),
+            normals: new Float32Array(nor),
+            edges: new Float32Array(edgePos)
+          };
+        }
+
+        return { addBox, addSlopedPanel, addSideWall, finish };
+      }
+
+      function buildAllParts() {
+        const parts = [];
+        function make(id, kind, labelPos, buildFn, explodeVec, step1SpreadVec) {
+          const c = createMeshCollector();
+          buildFn(c);
+          parts.push({
+            id,
+            kind, // 'cardboard' | 'detail' | 'elec' | 'kraft'
+            labelPos,
+            mesh: c.finish(),
+            explodeVec: explodeVec || [0, 0, 0],
+            step1Vec: step1SpreadVec || [0, 0, 0]
+          });
+        }
+
+        // Pieza 1A (Izquierda) y Pieza 1B (Derecha)
+        make('p1a', 'cardboard', [4.5, 13.5, 0.1], c => c.addSideWall(0.0, 0.2), [0, 0, -6.5]);
+        make('p1b', 'cardboard', [4.5, 13.5, 13.9], c => c.addSideWall(13.8, 14.0), [0, 0, 7.5]);
+
+        // Pieza 2 (Piso)
+        make('p2', 'cardboard', [9.5, 0.1, 7.0], c => c.addBox(0, 0, 0.2, 19.0, 0.2, 13.8), [0, -4.5, 0]);
+
+        // Pieza 3 (Frente de abajo, apoya ENCIMA de Pieza 2)
+        make('p3', 'cardboard', [18.9, 4.8, 7.0], c => c.addBox(18.8, 0.2, 0.2, 19.0, 9.3, 13.8), [5.5, 0, 0]);
+
+        // Pieza 4 (Panel joystick) + círculo marcador + repisitas de apoyo
+        make('p4', 'cardboard', [15.0, 10.3, 7.0], c => c.addSlopedPanel(19.0, 9.5, 11.0, 11.0, 0.2, 0.2, 13.8), [3.8, 3.2, 0], [0, 7.0, 0]);
+        make('p4_hole', 'detail', null, c => c.addSlopedPanel(16.2, 10.02, 13.8, 10.48, 0.24, 5.8, 8.2), [3.8, 3.2, 0], [0, 7.0, 0]);
+        make('p4_rail_l', 'detail', [15.0, 9.5, 0.3], c => c.addSlopedPanel(18.32, 9.42, 11.60, 10.68, 1.0, 0.2, 0.4), [0, -2.5, 0]);
+        make('p4_rail_r', 'detail', null, c => c.addSlopedPanel(18.32, 9.42, 11.60, 10.68, 1.0, 13.6, 13.8), [0, 0, 7.5]);
+
+        // Pieza 5 (Panel pantalla) + ventana OLED y rejilla sonido
+        make('p5', 'cardboard', [9.5, 15.0, 7.0], c => c.addSlopedPanel(11.0, 11.0, 8.0, 19.0, 0.2, 0.2, 13.8), [4.5, 2.2, 0], [-6.0, -3.5, 0]);
+        make('p5_win', 'detail', null, c => {
+          c.addSlopedPanel(9.85, 14.07, 9.15, 15.93, 0.24, 5.8, 8.2);
+          c.addSlopedPanel(8.72, 17.08, 8.42, 17.88, 0.24, 10.4, 11.8);
+        }, [4.5, 2.2, 0], [-6.0, -3.5, 0]);
+
+        // Pieza 6 (Visera)
+        make('p6', 'cardboard', [9.8, 19.8, 7.0], c => c.addSlopedPanel(8.0, 19.0, 11.5, 20.5, 0.2, 0.2, 13.8), [4.5, 4.0, 0]);
+
+        // Pieza 7 (Marquesina)
+        make('p7', 'cardboard', [11.0, 22.5, 7.0], c => c.addSlopedPanel(11.5, 20.5, 10.5, 24.5, 0.2, 0.2, 13.8), [5.2, 1.5, 0]);
+        make('p7_art', 'detail', null, c => c.addSlopedPanel(11.35, 21.1, 10.65, 23.9, 0.06, 2.0, 12.0), [5.2, 1.5, 0]);
+
+        // Pieza 8 (Techo)
+        make('p8', 'cardboard', [5.2, 24.4, 7.0], c => c.addBox(0, 24.3, 0.2, 10.5, 24.5, 13.8), [0, 5.5, 0]);
+
+        // Pieza 12 (Travesaño arriba atrás)
+        make('p12', 'cardboard', [0.3, 23.5, 7.0], c => c.addBox(0.2, 22.8, 0.2, 0.4, 24.3, 13.8), [-4.0, 0, 0]);
+
+        // Topes internos tapa trasera (×2)
+        make('stops', 'detail', [0.6, 14.0, 0.3], c => {
+          c.addBox(0.2, 5.5, 0.2, 1.0, 22.8, 0.4);
+          c.addBox(0.2, 5.5, 13.6, 1.0, 22.8, 13.8);
+        }, [0, 0, 0]);
+
+        // Pieza 9 (Base del cajón)
+        make('p9', 'cardboard', [10.0, 0.35, 7.0], c => c.addBox(0.2, 0.24, 0.5, 18.4, 0.44, 13.5), [0, 0, 0]);
+
+        // Pieza 10 (Espalda del cajón) + marcadores USB/DC
+        make('p10', 'cardboard', [0.1, 2.8, 7.0], c => c.addBox(0.0, 0.24, 0.3, 0.2, 5.24, 13.7), [-5.5, 0, 0], [-6.5, -1.5, 0]);
+        make('p10_holes', 'detail', null, c => {
+          c.addBox(-0.02, 0.65, 1.6, 0.22, 2.05, 3.2);
+          c.addBox(-0.02, 0.65, 4.1, 0.22, 2.05, 5.5);
+        }, [-5.5, 0, 0], [-6.5, -1.5, 0]);
+
+        // Pieza 11 (Tapa trasera desmontable)
+        make('p11', 'cardboard', [0.1, 15.0, 7.0], c => c.addBox(0.0, 5.3, 0.2, 0.2, 24.2, 13.8), [-7.0, 0, 0]);
+
+        // Electrónica: Bandeja (Mega + Protoboard + Topes)
+        make('elec_tray', 'elec', [9.0, 1.4, 7.0], c => {
+          // Arduino Mega
+          c.addBox(0.3, 0.46, 1.2, 10.5, 1.16, 6.6);
+          // USB + DC
+          c.addBox(0.1, 0.6, 1.8, 1.5, 1.5, 3.0);
+          c.addBox(0.1, 0.6, 4.3, 1.3, 1.4, 5.3);
+          // Protoboard 16.5 x 5.5
+          c.addBox(0.8, 0.46, 7.6, 17.3, 1.36, 13.1);
+          // Topes de cartón en Pieza 9
+          c.addBox(3.5, 0.44, 0.85, 6.5, 0.9, 1.15);
+          c.addBox(3.5, 0.44, 6.65, 6.5, 0.9, 6.95);
+          c.addBox(10.55, 0.44, 2.5, 10.85, 0.9, 5.3);
+          c.addBox(17.35, 0.44, 8.8, 17.65, 0.9, 11.8);
+        }, [0, 2.2, 0]);
+
+        // Electrónica: Frente (OLED + Buzzer + Joystick KY-023)
+        make('elec_front', 'elec', [14.5, 11.2, 7.0], c => {
+          // OLED detrás de Pieza 5
+          c.addSlopedPanel(10.0, 13.66, 9.0, 16.34, 0.6, 5.65, 8.35);
+          // Buzzer detrás de Pieza 5 arriba
+          c.addSlopedPanel(8.9, 16.6, 8.35, 18.06, 0.9, 10.3, 11.9);
+          // Joystick KY-023 placa debajo de Pieza 4 + palanca + capucha encima
+          c.addSlopedPanel(16.6, 9.95, 13.4, 10.55, 0.7, 5.3, 8.7);
+          c.addBox(14.7, 10.2, 6.7, 15.3, 11.6, 7.3);
+          c.addBox(14.0, 11.6, 6.0, 16.0, 12.2, 8.0);
+        }, [0, 0, 0]);
+
+        // Portapilas externo 6xAA
+        make('bat', 'elec', [-3.6, 2.2, 7.0], c => {
+          c.addBox(-6.6, 0.0, 4.1, -0.8, 3.0, 9.9);
+        }, [-4.0, 0, 0]);
+
+        // Refuerzos de cartulina en L por paso (resaltados en azul)
+        make('kraft_s2', 'kraft', null, c => {
+          c.addBox(0.2, 0.44, 1.4, 1.1, 0.56, 12.6);
+          c.addBox(0.2, 0.44, 1.4, 0.32, 1.4, 12.6);
+        });
+        make('kraft_s3', 'kraft', null, c => {
+          c.addBox(1.5, 0.2, 0.2, 17.5, 0.3, 1.1);
+          c.addBox(1.5, 0.2, 0.2, 17.5, 1.1, 0.3);
+          c.addBox(17.9, 0.2, 1.2, 18.8, 0.32, 12.6);
+          c.addBox(18.68, 0.2, 1.2, 18.8, 1.1, 12.6);
+        });
+        make('kraft_s4', 'kraft', null, c => {
+          // Unión 3–4 (debajo del frente del panel de control)
+          c.addBox(17.9, 9.15, 1.5, 18.8, 9.35, 12.5);
+          c.addBox(18.68, 8.35, 1.5, 18.8, 9.35, 12.5);
+          // Uniones 4–5, 5–6, 7–8 y 8–12
+          c.addBox(11.1, 10.6, 1.5, 11.9, 10.85, 12.5);
+          c.addBox(8.2, 18.4, 1.5, 9.0, 18.9, 12.5);
+          c.addBox(10.2, 23.6, 1.5, 10.6, 24.3, 12.5);
+          c.addBox(0.5, 23.5, 1.5, 1.4, 24.3, 12.5);
+        });
+
+        return parts;
+      }
+
+      // =====================================================================
+      // 3. MOTOR WEBGL 1.0 + RESPALDO CANVAS 2D
+      // =====================================================================
+      const glCanvas = document.getElementById('glCanvas');
+      const hudCanvas = document.getElementById('hudCanvas');
+      const hudCtx = hudCanvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+
+      const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false }) ||
+                 glCanvas.getContext('experimental-webgl', { antialias: true, alpha: false });
+
+      let glState = null;
+
+      function initWebGL(parts) {
+        if (!gl) return null;
+        const vsSrc = `
+          attribute vec3 aPos;
+          attribute vec3 aNor;
+          uniform mat4 uMvp;
+          uniform vec3 uOffset;
+          varying vec3 vNor;
+          void main() {
+            vNor = aNor;
+            gl_Position = uMvp * vec4(aPos + uOffset, 1.0);
+          }
+        `;
+        const fsSrc = `
+          precision mediump float;
+          uniform vec4 uColor;
+          uniform float uUseLight;
+          varying vec3 vNor;
+          void main() {
+            if (uUseLight < 0.5) {
+              gl_FragColor = uColor;
+              return;
+            }
+            vec3 n = normalize(vNor);
+            vec3 l1 = normalize(vec3(0.55, 0.85, 0.45));
+            vec3 l2 = normalize(vec3(-0.6, 0.3, -0.7));
+            float diff = max(dot(n, l1), 0.0) * 0.42 + max(dot(n, l2), 0.0) * 0.16;
+            float shade = 0.58 + diff;
+            gl_FragColor = vec4(uColor.rgb * shade, uColor.a);
+          }
+        `;
+
+        function compile(type, src) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        }
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const aPos = gl.getAttribLocation(prog, 'aPos');
+        const aNor = gl.getAttribLocation(prog, 'aNor');
+        const uMvp = gl.getUniformLocation(prog, 'uMvp');
+        const uOffset = gl.getUniformLocation(prog, 'uOffset');
+        const uColor = gl.getUniformLocation(prog, 'uColor');
+        const uUseLight = gl.getUniformLocation(prog, 'uUseLight');
+
+        const buffers = new Map();
+        for (const p of parts) {
+          const posBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, p.mesh.positions, gl.STATIC_DRAW);
+
+          const norBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, norBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, p.mesh.normals, gl.STATIC_DRAW);
+
+          const edgeBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, edgeBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, p.mesh.edges, gl.STATIC_DRAW);
+
+          buffers.set(p.id, {
+            posBuf,
+            norBuf,
+            edgeBuf,
+            triVerts: p.mesh.positions.length / 3,
+            edgeVerts: p.mesh.edges.length / 3
+          });
+        }
+
+        return { prog, aPos, aNor, uMvp, uOffset, uColor, uUseLight, buffers };
+      }
+
+      // =====================================================================
+      // 4. MATEMÁTICA DE CÁMARA Y PROYECCIÓN 3D
+      // =====================================================================
+      function mat4Perspective(fovRad, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovRad / 2);
+        const nf = 1 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, 2 * far * near * nf, 0
+        ]);
+      }
+
+      function mat4LookAt(eye, target, up) {
+        let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+
+        return new Float32Array([
+          xx, yx, zx, 0,
+          xy, yy, zy, 0,
+          xz, yz, zz, 0,
+          -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+          -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+          -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+          1
+        ]);
+      }
+
+      function mat4Mul(a, b) {
+        const out = new Float32Array(16);
+        for (let col = 0; col < 4; col++) {
+          const b0 = b[col * 4], b1 = b[col * 4 + 1], b2 = b[col * 4 + 2], b3 = b[col * 4 + 3];
+          out[col * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+          out[col * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+          out[col * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+          out[col * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+        }
+        return out;
+      }
+
+      function projectPoint(mvp, x, y, z, width, height) {
+        const cx = mvp[0] * x + mvp[4] * y + mvp[8]  * z + mvp[12];
+        const cy = mvp[1] * x + mvp[5] * y + mvp[9]  * z + mvp[13];
+        const cz = mvp[2] * x + mvp[6] * y + mvp[10] * z + mvp[14];
+        const cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
+        if (cw <= 0.001) return null;
+        return {
+          sx: (cx / cw * 0.5 + 0.5) * width,
+          sy: (0.5 - cy / cw * 0.5) * height,
+          ndcZ: cz / cw
+        };
+      }
+
+      function parseCssColor(str, fallbackRgb) {
+        const probe = document.createElement('span');
+        probe.style.color = str;
+        document.body.appendChild(probe);
+        const computed = getComputedStyle(probe).color;
+        document.body.removeChild(probe);
+        const m = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (!m) return fallbackRgb;
+        return [Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255];
+      }
+
+      // =====================================================================
+      // 5. ESTADO INTERACTIVO, RENDER Y SINCRONIZACIÓN DE TEMA
+      // =====================================================================
+      const PARTS = buildAllParts();
+      glState = initWebGL(PARTS);
+
+      let currentStep = 0;
+      let selectedPartId = null;
+      let explodePct = 0;
+      let drawerPct = 0;
+      let lidPct = 0;
+      let animActive = false;
+      let animT = 0;
+
+      let camYaw = STEPS[0].cam.yaw;
+      let camPitch = STEPS[0].cam.pitch;
+      let camDist = STEPS[0].cam.dist;
+      let camTarget = [...STEPS[0].cam.target];
+
+      let targetYaw = camYaw, targetPitch = camPitch, targetDist = camDist, targetCenter = [...camTarget];
+      let camAnimating = false;
+
+      let themeColors = {
+        bg: [0.96, 0.96, 0.95],
+        bgCss: '#f5f5f2',
+        fgCss: '#111111',
+        cardCss: '#ffffff',
+        edge: [0.12, 0.12, 0.12],
+        cardboard: [0.76, 0.72, 0.65],
+        kraft: [0.15, 0.39, 0.92],
+        accent: [0.85, 0.47, 0.02],
+        elec: [0.12, 0.45, 0.44],
+        detail: [0.16, 0.17, 0.20]
+      };
+
+      function refreshThemeColors() {
+        const st = getComputedStyle(document.documentElement);
+        const bgVar = st.getPropertyValue('--background').trim() || '#f5f5f2';
+        const fgVar = st.getPropertyValue('--foreground').trim() || '#111111';
+        const cardVar = st.getPropertyValue('--card').trim() || '#ffffff';
+        const c1 = st.getPropertyValue('--chart-1').trim() || '#2563eb';
+        const c2 = st.getPropertyValue('--chart-2').trim() || '#d97706';
+        const c3 = st.getPropertyValue('--chart-3').trim() || '#16a34a';
+
+        themeColors.bgCss = bgVar;
+        themeColors.fgCss = fgVar;
+        themeColors.cardCss = cardVar;
+        themeColors.bg = parseCssColor(bgVar, [0.96, 0.96, 0.95]);
+        themeColors.edge = parseCssColor(fgVar, [0.12, 0.12, 0.12]);
+        themeColors.kraft = parseCssColor(c1, [0.15, 0.39, 0.92]);
+        themeColors.accent = parseCssColor(c2, [0.85, 0.47, 0.02]);
+        themeColors.elec = parseCssColor(c3, [0.12, 0.45, 0.44]);
+      }
+
+      const chkLabels = document.getElementById('chkLabels');
+      const chkKraft = document.getElementById('chkKraft');
+      const chkHideRight = document.getElementById('chkHideRight');
+      const chkXray = document.getElementById('chkXray');
+      const rngExplode = document.getElementById('rngExplode');
+      const lblExplode = document.getElementById('lblExplode');
+      const rngDrawer = document.getElementById('rngDrawer');
+      const rngLid = document.getElementById('rngLid');
+
+      function getPartOffset(p) {
+        const t = explodePct / 100;
+        let ox = 0, oy = 0, oz = 0;
+
+        if (currentStep === 0) {
+          ox = p.step1Vec[0];
+          oy = p.step1Vec[1];
+          oz = p.step1Vec[2];
+        } else {
+          ox = p.explodeVec[0] * t;
+          oy = p.explodeVec[1] * t;
+          oz = p.explodeVec[2] * t;
+        }
+
+        if ((p.id === 'p9' || p.id === 'p10' || p.id === 'p10_holes' || p.id === 'elec_tray') && STEPS[currentStep].showDrawer) {
+          ox -= (drawerPct / 100) * 12.5;
+        }
+        if (p.id === 'p11' && STEPS[currentStep].showLid) {
+          ox -= (lidPct / 100) * 11.0;
+        }
+        return [ox, oy, oz];
+      }
+
+      function getVisibleParts() {
+        const step = STEPS[currentStep];
+        const set = new Set(step.pieces);
+        if (set.has('p4')) set.add('p4_hole');
+        if (set.has('p5')) set.add('p5_win');
+        if (set.has('p7')) set.add('p7_art');
+        if (set.has('p10')) set.add('p10_holes');
+
+        if (chkKraft.checked && step.showKraft) {
+          if (currentStep === 1) set.add('kraft_s2');
+          if (currentStep === 2) set.add('kraft_s3');
+          if (currentStep === 3 || currentStep === 8) set.add('kraft_s4');
+        }
+
+        if (chkHideRight.checked) {
+          set.delete('p1b');
+        } else if (set.has('p1b')) {
+          set.add('p4_rail_r');
+        }
+        return PARTS.filter(p => set.has(p.id));
+      }
+
+      function getPartColor(p) {
+        const step = STEPS[currentStep];
+        const isSelected = (selectedPartId === p.id);
+        const isHighlighted = step.highlight.includes(p.id);
+
+        if (isSelected) return [themeColors.accent[0], themeColors.accent[1], themeColors.accent[2], 1.0];
+        if (p.kind === 'kraft') return [themeColors.kraft[0], themeColors.kraft[1], themeColors.kraft[2], 1.0];
+        if (p.kind === 'detail') return [themeColors.detail[0], themeColors.detail[1], themeColors.detail[2], 1.0];
+        if (p.kind === 'elec') return [themeColors.elec[0], themeColors.elec[1], themeColors.elec[2], 1.0];
+
+        let base = [...themeColors.cardboard];
+        if (isHighlighted && currentStep < 8) {
+          base = [0.89, 0.80, 0.62];
+        } else if (step.highlight.length > 0 && currentStep < 8) {
+          base = [0.68, 0.66, 0.62];
+        }
+        const alpha = (chkXray.checked && p.kind === 'cardboard') ? 0.26 : 1.0;
+        return [base[0], base[1], base[2], alpha];
+      }
+
+      let projectedBadges = [];
+
+      function renderScene() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvasWrap.getBoundingClientRect();
+        const w = Math.max(100, Math.round(rect.width * dpr));
+        const h = Math.max(100, Math.round(rect.height * dpr));
+
+        if (glCanvas.width !== w || glCanvas.height !== h) {
+          glCanvas.width = w; glCanvas.height = h;
+          hudCanvas.width = w; hudCanvas.height = h;
+        }
+
+        const eye = [
+          camTarget[0] + camDist * Math.cos(camPitch) * Math.cos(camYaw),
+          camTarget[1] + camDist * Math.sin(camPitch),
+          camTarget[2] + camDist * Math.cos(camPitch) * Math.sin(camYaw)
+        ];
+        const proj = mat4Perspective(0.78, w / h, 0.5, 250.0);
+        const view = mat4LookAt(eye, camTarget, [0, 1, 0]);
+        const mvp = mat4Mul(proj, view);
+
+        const visible = getVisibleParts();
+
+        if (gl && glState) {
+          gl.viewport(0, 0, w, h);
+          gl.clearColor(themeColors.bg[0], themeColors.bg[1], themeColors.bg[2], 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.DEPTH_TEST);
+          gl.uniformMatrix4fv(glState.uMvp, false, mvp);
+
+          const opaque = [];
+          const trans = [];
+          for (const p of visible) {
+            const col = getPartColor(p);
+            if (col[3] < 0.99) trans.push({ p, col });
+            else opaque.push({ p, col });
+          }
+
+          function drawSolidList(list, isBlend) {
+            if (isBlend) {
+              gl.enable(gl.BLEND);
+              gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+              gl.depthMask(false);
+            } else {
+              gl.disable(gl.BLEND);
+              gl.depthMask(true);
+            }
+            gl.enable(gl.POLYGON_OFFSET_FILL);
+            gl.polygonOffset(1.0, 1.0);
+            gl.uniform1f(glState.uUseLight, 1.0);
+
+            for (const { p, col } of list) {
+              const b = glState.buffers.get(p.id);
+              const off = getPartOffset(p);
+              gl.uniform3f(glState.uOffset, off[0], off[1], off[2]);
+              gl.uniform4f(glState.uColor, col[0], col[1], col[2], col[3]);
+
+              gl.bindBuffer(gl.ARRAY_BUFFER, b.posBuf);
+              gl.enableVertexAttribArray(glState.aPos);
+              gl.vertexAttribPointer(glState.aPos, 3, gl.FLOAT, false, 0, 0);
+
+              gl.bindBuffer(gl.ARRAY_BUFFER, b.norBuf);
+              gl.enableVertexAttribArray(glState.aNor);
+              gl.vertexAttribPointer(glState.aNor, 3, gl.FLOAT, false, 0, 0);
+
+              gl.drawArrays(gl.TRIANGLES, 0, b.triVerts);
+            }
+            gl.disable(gl.POLYGON_OFFSET_FILL);
+            gl.depthMask(true);
+            gl.disable(gl.BLEND);
+          }
+
+          drawSolidList(opaque, false);
+          if (trans.length > 0) drawSolidList(trans, true);
+
+          // Aristas nítidas
+          gl.uniform1f(glState.uUseLight, 0.0);
+          gl.disableVertexAttribArray(glState.aNor);
+          gl.vertexAttrib3f(glState.aNor, 0, 1, 0);
+          for (const p of visible) {
+            if (p.kind === 'detail') continue;
+            const b = glState.buffers.get(p.id);
+            const off = getPartOffset(p);
+            const isSel = (selectedPartId === p.id);
+            gl.uniform3f(glState.uOffset, off[0], off[1], off[2]);
+            if (p.kind === 'kraft') {
+              gl.uniform4f(glState.uColor, themeColors.kraft[0], themeColors.kraft[1], themeColors.kraft[2], 1.0);
+            } else if (isSel) {
+              gl.uniform4f(glState.uColor, themeColors.accent[0], themeColors.accent[1], themeColors.accent[2], 1.0);
+            } else {
+              gl.uniform4f(glState.uColor, themeColors.edge[0], themeColors.edge[1], themeColors.edge[2], 0.9);
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, b.edgeBuf);
+            gl.enableVertexAttribArray(glState.aPos);
+            gl.vertexAttribPointer(glState.aPos, 3, gl.FLOAT, false, 0, 0);
+            gl.drawArrays(gl.LINES, 0, b.edgeVerts);
+          }
+        } else {
+          // Respaldo 2D Canvas (ordenado por profundidad media)
+          const ctx2 = glCanvas.getContext('2d');
+          ctx2.fillStyle = themeColors.bgCss;
+          ctx2.fillRect(0, 0, w, h);
+          const tris = [];
+          for (const p of visible) {
+            const off = getPartOffset(p);
+            const col = getPartColor(p);
+            const pos = p.mesh.positions;
+            const nor = p.mesh.normals;
+            for (let i = 0; i < pos.length; i += 9) {
+              const a = projectPoint(mvp, pos[i]+off[0], pos[i+1]+off[1], pos[i+2]+off[2], w, h);
+              const b = projectPoint(mvp, pos[i+3]+off[0], pos[i+4]+off[1], pos[i+5]+off[2], w, h);
+              const c = projectPoint(mvp, pos[i+6]+off[0], pos[i+7]+off[1], pos[i+8]+off[2], w, h);
+              if (!a || !b || !c) continue;
+              const shade = Math.max(0.55, 0.62 + (nor[i]*0.5 + nor[i+1]*0.8 + nor[i+2]*0.4) * 0.35);
+              tris.push({ a, b, c, z: (a.ndcZ + b.ndcZ + c.ndcZ) / 3, col, shade });
+            }
+          }
+          tris.sort((u, v) => v.z - u.z);
+          for (const t of tris) {
+            ctx2.beginPath();
+            ctx2.moveTo(t.a.sx, t.a.sy);
+            ctx2.lineTo(t.b.sx, t.b.sy);
+            ctx2.lineTo(t.c.sx, t.c.sy);
+            ctx2.closePath();
+            const r = Math.round(t.col[0] * t.shade * 255);
+            const g = Math.round(t.col[1] * t.shade * 255);
+            const b = Math.round(t.col[2] * t.shade * 255);
+            ctx2.fillStyle = `rgba(${r},${g},${b},${t.col[3]})`;
+            ctx2.fill();
+            ctx2.strokeStyle = themeColors.fgCss;
+            ctx2.lineWidth = Math.max(1, dpr * 0.6);
+            ctx2.stroke();
+          }
+        }
+
+        // Overlay 2D: Globos numerados (1-12)
+        hudCtx.clearRect(0, 0, w, h);
+        projectedBadges = [];
+        if (chkLabels.checked) {
+          for (const p of visible) {
+            if (!p.labelPos) continue;
+            const meta = PIECE_META[p.id];
+            if (!meta) continue;
+            const off = getPartOffset(p);
+            const pt = projectPoint(mvp, p.labelPos[0] + off[0], p.labelPos[1] + off[1], p.labelPos[2] + off[2], w, h);
+            if (!pt) continue;
+
+            const rad = 12 * dpr;
+            const isSel = (selectedPartId === p.id);
+            hudCtx.beginPath();
+            hudCtx.arc(pt.sx, pt.sy, rad, 0, Math.PI * 2);
+            hudCtx.fillStyle = isSel ? themeColors.fgCss : themeColors.cardCss;
+            hudCtx.fill();
+            hudCtx.lineWidth = 2 * dpr;
+            hudCtx.strokeStyle = themeColors.fgCss;
+            hudCtx.stroke();
+
+            hudCtx.fillStyle = isSel ? themeColors.cardCss : themeColors.fgCss;
+            hudCtx.font = `800 ${Math.round(11 * dpr)}px ui-sans-serif, system-ui, sans-serif`;
+            hudCtx.textAlign = 'center';
+            hudCtx.textBaseline = 'middle';
+            hudCtx.fillText(meta.num, pt.sx, pt.sy + 0.5 * dpr);
+
+            projectedBadges.push({ id: p.id, x: pt.sx / dpr, y: pt.sy / dpr, r: 15 });
+          }
+        }
+      }
+
+      // =====================================================================
+      // 6. UI, PASOS Y EVENTOS
+      // =====================================================================
+      const stepTabs = Array.from(document.querySelectorAll('.step-tab'));
+      const btnPrevStep = document.getElementById('btnPrevStep');
+      const btnNextStep = document.getElementById('btnNextStep');
+      const stepTitle = document.getElementById('stepTitle');
+      const stepBadge = document.getElementById('stepBadge');
+      const stepBullets = document.getElementById('stepBullets');
+      const stepGlue = document.getElementById('stepGlue');
+      const pieceList = document.getElementById('pieceList');
+      const pieceDetail = document.getElementById('pieceDetail');
+      const btnClearSel = document.getElementById('btnClearSel');
+      const wrapDrawer = document.getElementById('wrapDrawer');
+      const wrapLid = document.getElementById('wrapLid');
+      const btnAnimate = document.getElementById('btnAnimate');
+
+      function updatePieceList() {
+        const step = STEPS[currentStep];
+        pieceList.innerHTML = '';
+        for (const id of step.pieces) {
+          const meta = PIECE_META[id];
+          if (!meta) continue;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSel = (selectedPartId === id);
+          btn.className = 'w-full text-left px-2.5 py-1.5 rounded border border-[var(--border)] flex items-center justify-between gap-2 cursor-pointer ' +
+            (isSel ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--card)] text-[var(--foreground)]');
+          btn.innerHTML = `<span class="flex items-center gap-2 min-w-0"><span class="ikea-badge">${meta.num}</span><span class="font-bold truncate">${meta.name}</span></span><span class="font-mono shrink-0 opacity-80">${meta.size}</span>`;
+          btn.addEventListener('click', () => {
+            selectedPartId = (selectedPartId === id) ? null : id;
+            updatePieceList();
+            renderScene();
+          });
+          pieceList.appendChild(btn);
+        }
+
+        if (selectedPartId && PIECE_META[selectedPartId]) {
+          const m = PIECE_META[selectedPartId];
+          pieceDetail.innerHTML = `<strong>${m.name} (${m.size}):</strong> ${m.info}`;
+          pieceDetail.classList.remove('hidden');
+          btnClearSel.classList.remove('hidden');
+        } else {
+          pieceDetail.classList.add('hidden');
+          btnClearSel.classList.add('hidden');
+        }
+      }
+
+      function applyStep(idx, moveCam = true) {
+        currentStep = idx;
+        selectedPartId = null;
+        const step = STEPS[idx];
+
+        stepTabs.forEach((btn, i) => {
+          const active = (i === idx);
+          btn.classList.toggle('bg-[var(--primary)]', active);
+          btn.classList.toggle('text-[var(--primary-foreground)]', active);
+          btn.classList.toggle('bg-[var(--card)]', !active);
+          btn.classList.toggle('text-[var(--foreground)]', !active);
+        });
+
+        btnPrevStep.disabled = (idx === 0);
+        btnNextStep.disabled = (idx === STEPS.length - 1);
+
+        stepTitle.textContent = step.title;
+        stepBadge.textContent = step.badge;
+        stepBullets.innerHTML = step.bullets.map(b => `<li>${b}</li>`).join('');
+        stepGlue.textContent = step.glue;
+
+        chkHideRight.checked = Boolean(step.hideRightDefault);
+        wrapDrawer.style.display = step.showDrawer ? 'flex' : 'none';
+        wrapLid.style.display = step.showLid ? 'flex' : 'none';
+
+        explodePct = 0;
+        rngExplode.value = '0';
+        lblExplode.textContent = '0%';
+        drawerPct = (idx === 2) ? 35 : 0;
+        rngDrawer.value = String(drawerPct);
+        lidPct = (idx === 7) ? 45 : 0;
+        rngLid.value = String(lidPct);
+
+        if (moveCam) {
+          targetYaw = step.cam.yaw;
+          targetPitch = step.cam.pitch;
+          targetDist = step.cam.dist;
+          targetCenter = [...step.cam.target];
+          camAnimating = true;
+        }
+        updatePieceList();
+        renderScene();
+      }
+
+      stepTabs.forEach(btn => btn.addEventListener('click', () => applyStep(Number(btn.dataset.step))));
+      btnPrevStep.addEventListener('click', () => { if (currentStep > 0) applyStep(currentStep - 1); });
+      btnNextStep.addEventListener('click', () => { if (currentStep < STEPS.length - 1) applyStep(currentStep + 1); });
+      btnClearSel.addEventListener('click', () => { selectedPartId = null; updatePieceList(); renderScene(); });
+
+      // Vistas rápidas de cámara
+      const CAM_PRESETS = {
+        front:  { yaw: 0.72, pitch: 0.32, dist: 37, target: [9.5, 12, 7] },
+        back:   { yaw: -2.42, pitch: 0.34, dist: 37, target: [9.5, 12, 7] },
+        side:   { yaw: 1.57, pitch: 0.04, dist: 38, target: [9.5, 12, 7] },
+        top:    { yaw: 0.0, pitch: 1.42, dist: 40, target: [9.5, 12, 7] },
+        inside: { yaw: -2.15, pitch: 0.36, dist: 31, target: [9.5, 12, 7] }
+      };
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = CAM_PRESETS[btn.dataset.cam];
+          if (!p) return;
+          if (btn.dataset.cam === 'inside') chkHideRight.checked = true;
+          targetYaw = p.yaw; targetPitch = p.pitch; targetDist = p.dist; targetCenter = [...p.target];
+          camAnimating = true;
+        });
+      });
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        camDist = Math.max(16, camDist - 4); targetDist = camDist; renderScene();
+      });
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        camDist = Math.min(70, camDist + 4); targetDist = camDist; renderScene();
+      });
+
+      rngExplode.addEventListener('input', () => {
+        explodePct = Number(rngExplode.value);
+        lblExplode.textContent = `${explodePct}%`;
+        renderScene();
+      });
+      rngDrawer.addEventListener('input', () => { drawerPct = Number(rngDrawer.value); renderScene(); });
+      rngLid.addEventListener('input', () => { lidPct = Number(rngLid.value); renderScene(); });
+      [chkLabels, chkKraft, chkHideRight, chkXray].forEach(c => c.addEventListener('change', renderScene));
+
+      btnAnimate.addEventListener('click', () => {
+        animActive = true;
+        animT = 0;
+      });
+
+      // Órbita con mouse / toque + clic sobre globos numerados
+      let dragging = false;
+      let movedDist = 0;
+      let lastX = 0, lastY = 0;
+
+      canvasWrap.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, input, label')) return;
+        dragging = true;
+        movedDist = 0;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        camAnimating = false;
+        canvasWrap.setPointerCapture(e.pointerId);
+      });
+
+      canvasWrap.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        movedDist += Math.abs(dx) + Math.abs(dy);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        camYaw -= dx * 0.009;
+        camPitch = Math.max(-1.4, Math.min(1.48, camPitch + dy * 0.009));
+        renderScene();
+      });
+
+      canvasWrap.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (movedDist < 6) {
+          const rect = canvasWrap.getBoundingClientRect();
+          const cx = e.clientX - rect.left;
+          const cy = e.clientY - rect.top;
+          for (let i = projectedBadges.length - 1; i >= 0; i--) {
+            const b = projectedBadges[i];
+            if (Math.hypot(cx - b.x, cy - b.y) <= b.r) {
+              selectedPartId = (selectedPartId === b.id) ? null : b.id;
+              updatePieceList();
+              renderScene();
+              break;
+            }
+          }
+        }
+      });
+
+      canvasWrap.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camDist = Math.max(16, Math.min(70, camDist + e.deltaY * 0.03));
+        targetDist = camDist;
+        renderScene();
+      }, { passive: false });
+
+      // Bucle de animación suave (cámara + encaje)
+      function tick() {
+        let dirty = false;
+        if (camAnimating) {
+          camYaw += (targetYaw - camYaw) * 0.16;
+          camPitch += (targetPitch - camPitch) * 0.16;
+          camDist += (targetDist - camDist) * 0.16;
+          for (let i = 0; i < 3; i++) camTarget[i] += (targetCenter[i] - camTarget[i]) * 0.16;
+          dirty = true;
+          if (Math.abs(targetYaw - camYaw) < 0.005 && Math.abs(targetPitch - camPitch) < 0.005 && Math.abs(targetDist - camDist) < 0.05) {
+            camAnimating = false;
+          }
+        }
+        if (animActive) {
+          animT += 0.018;
+          // Sube de 0 -> 100% y baja suave a 0% (encaje)
+          const wave = animT <= 0.4 ? (animT / 0.4) : Math.max(0, 1 - (animT - 0.4) / 0.6);
+          explodePct = Math.round(wave * 100);
+          rngExplode.value = String(explodePct);
+          lblExplode.textContent = `${explodePct}%`;
+          dirty = true;
+          if (animT >= 1.0) {
+            animActive = false;
+            explodePct = 0;
+            rngExplode.value = '0';
+            lblExplode.textContent = '0%';
+          }
+        }
+        if (dirty) renderScene();
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', renderScene);
+      window.addEventListener('themechange', () => { refreshThemeColors(); renderScene(); });
+
+      refreshThemeColors();
+      applyStep(0, true);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

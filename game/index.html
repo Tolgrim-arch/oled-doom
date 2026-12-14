@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>ARDUINO DOOM - Low Spec Raycaster</title>
+  <title>ARDUINO DOOM - OLED &amp; KY-023 Simulator</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -14,58 +14,347 @@
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      gap: 10px;
+      padding: 16px;
+      gap: 12px;
     }
     #toolbar {
       display: flex;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
-      background: #222;
+      justify-content: center;
+      background: #1c1c1c;
       padding: 8px 14px;
-      border: 1px solid #444;
+      border: 1px solid #3a3a3a;
+      max-width: 980px;
+      width: 100%;
     }
     button {
       background: #a00;
       color: #fff;
-      border: none;
+      border: 1px solid #d33;
       padding: 6px 12px;
       font-family: monospace;
       font-weight: bold;
       cursor: pointer;
     }
     button:hover { background: #c00; }
-    button:disabled { background: #444; cursor: default; }
+    button:disabled { background: #444; border-color: #555; cursor: default; }
+    #btnSimToggle, #btnAudioToggle {
+      background: #2b2b2b;
+      border-color: #555;
+      color: #ccc;
+    }
+    #btnSimToggle.sim-on, #btnAudioToggle.sim-on {
+      background: #125836;
+      border-color: #25a56a;
+      color: #eafff5;
+    }
+    #btnSimToggle.sim-on:hover, #btnAudioToggle.sim-on:hover { background: #176f45; }
+    #status { color: #9fe8c3; font-size: 12px; }
+    #serialDebug { color: #9fb4c7; font-size: 12px; }
+
+    #workbench {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 16px;
+      max-width: 980px;
+      width: 100%;
+    }
+
+    /* OLED 0.96" Module Bezel */
+    #oled-bezel {
+      background: #142238;
+      border: 2px solid #2b4770;
+      border-radius: 6px;
+      padding: 10px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    #oled-pins {
+      display: flex;
+      gap: 16px;
+      font-size: 11px;
+      color: #9ec0ef;
+      letter-spacing: 0.5px;
+    }
+    .pin-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d4af37;
+      border: 1px solid #7c6210;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
     #game {
-      width: 640px;
-      height: 400px;
-      border: 2px solid #555;
+      width: 576px;
+      height: 360px;
+      border: 2px solid #080d14;
       image-rendering: -moz-crisp-edges;
       image-rendering: crisp-edges;
       image-rendering: pixelated;
       background: #000;
+      display: block;
+      outline: none;
     }
+    #oled-label {
+      font-size: 11px;
+      color: #7ea6da;
+    }
+
+    /* Virtual Arduino UNO/Mega + KY-023 Panel */
+    #arduino-panel {
+      background: #0e353d;
+      border: 2px solid #1e606e;
+      border-radius: 6px;
+      padding: 12px;
+      width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      user-select: none;
+    }
+    #arduino-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e606e;
+      padding-bottom: 8px;
+    }
+    #arduino-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #e4fbff;
+    }
+    #arduino-baud {
+      font-size: 11px;
+      color: #8fd8e6;
+    }
+    #arduino-leds {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 11px;
+      color: #bfeef7;
+    }
+    .led-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #233;
+      border: 1px solid #111;
+    }
+    .led.pwr.on {
+      background: #29e36c;
+      box-shadow: 0 0 6px #29e36c;
+    }
+    .led.tx.on {
+      background: #ffb300;
+      box-shadow: 0 0 6px #ffb300;
+    }
+
+    #joy-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #0a262c;
+      border: 1px solid #1a4e59;
+      border-radius: 4px;
+      padding: 10px;
+    }
+    #joy-title {
+      font-size: 11px;
+      color: #9dd9e5;
+      align-self: flex-start;
+    }
+    #joyPad {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #1b2830 0%, #10171c 75%, #0a0f12 100%);
+      border: 2px solid #355863;
+      touch-action: none;
+      cursor: grab;
+    }
+    #joyPad:active { cursor: grabbing; }
+    #joyDeadzone {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 26px;
+      height: 26px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed rgba(159, 232, 195, 0.35);
+      pointer-events: none;
+    }
+    #joyCrossH, #joyCrossV {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    #joyCrossH { left: 10px; right: 10px; top: 50%; height: 1px; }
+    #joyCrossV { top: 10px; bottom: 10px; left: 50%; width: 1px; }
+    #joyKnob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4d5b63, #1e262b 70%);
+      border: 2px solid #758a96;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+    }
+    #btnJoySw {
+      width: 100%;
+      padding: 9px 10px;
+      background: #9a1b1b;
+      border: 1px solid #df4444;
+      color: #fff;
+      border-radius: 4px;
+      font-size: 12px;
+      touch-action: none;
+    }
+    #btnJoySw:hover { background: #b42222; }
+    #btnJoySw.pressed {
+      background: #ff3b3b;
+      box-shadow: 0 0 10px rgba(255, 59, 59, 0.7);
+      transform: translateY(1px);
+    }
+
+    #pinout {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      background: #092127;
+      border: 1px solid #1a4e59;
+    }
+    #pinout th, #pinout td {
+      padding: 4px 6px;
+      border-bottom: 1px solid #143b44;
+      text-align: left;
+    }
+    #pinout th { color: #87c4d1; font-weight: normal; }
+    #pinout td.val { text-align: right; color: #eafff5; font-weight: bold; }
+    #pinout td.val.active-low { color: #ff7a7a; }
+
+    #serial-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #serial-box-label {
+      font-size: 11px;
+      color: #8fd8e6;
+    }
+    #serialMonitor {
+      background: #060e10;
+      border: 1px solid #1a4e59;
+      color: #5cf29c;
+      font-size: 11px;
+      line-height: 1.35;
+      padding: 6px 8px;
+      height: 98px;
+      overflow: hidden;
+      white-space: pre;
+    }
+
     #controls-info {
       font-size: 12px;
       color: #aaa;
       text-align: center;
+      max-width: 980px;
     }
   </style>
 </head>
 <body>
   <div id="toolbar">
+    <button id="btnSimToggle" class="sim-on">Simulador Arduino: ON</button>
+    <button id="btnAudioToggle" class="sim-on">Buzzer: ON</button>
     <button id="btnConnect">Conectar Arduino (USB)</button>
-    <span id="status">Estado: Desconectado (Usa teclado)</span>
+    <span id="status">Estado: Arduino Simulado (115200 baud · 40 Hz)</span>
     <span id="serialDebug">TX/RX: --</span>
   </div>
 
-  <!-- Native 128x64 OLED resolution -->
-  <canvas id="game" width="128" height="64"></canvas>
+  <div id="workbench">
+    <div id="oled-bezel">
+      <div id="oled-pins">
+        <span><i class="pin-dot"></i>GND</span>
+        <span><i class="pin-dot"></i>VCC</span>
+        <span><i class="pin-dot"></i>SCL</span>
+        <span><i class="pin-dot"></i>SDA</span>
+      </div>
+      <!-- Native 128x64 OLED resolution -->
+      <canvas id="game" width="128" height="64" tabindex="0"></canvas>
+      <div id="oled-label">0.96" OLED 128×64 · 1-BIT MONOCHROME</div>
+    </div>
+
+    <aside id="arduino-panel" aria-label="Simulador Arduino UNO/Mega y Joystick KY-023">
+      <div id="arduino-header">
+        <div>
+          <div id="arduino-title">ARDUINO UNO / MEGA</div>
+          <div id="arduino-baud">doom_controller.ino · 115200 baud · 40 Hz</div>
+        </div>
+        <div id="arduino-leds">
+          <div class="led-wrap"><span class="led pwr on" title="Power"></span>PWR</div>
+          <div class="led-wrap"><span id="txLed" class="led tx" title="Serial TX"></span>TX</div>
+        </div>
+      </div>
+
+      <div id="joy-section">
+        <div id="joy-title">KY-023 JOYSTICK (Arrastra o pulsa SW)</div>
+        <div id="joyPad" role="application" aria-label="Joystick analógico KY-023">
+          <div id="joyCrossH"></div>
+          <div id="joyCrossV"></div>
+          <div id="joyDeadzone" title="Zona muerta ±90"></div>
+          <div id="joyKnob"></div>
+        </div>
+        <button id="btnJoySw" type="button">SW (D10) — DISPARAR / OK</button>
+      </div>
+
+      <table id="pinout">
+        <thead>
+          <tr><th>KY-023</th><th>Pin</th><th style="text-align:right">Lectura</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>VRx (Giro)</td><td>A0</td><td id="pinVrx" class="val">512</td></tr>
+          <tr><td>VRy (Avance)</td><td>A1</td><td id="pinVry" class="val">512</td></tr>
+          <tr><td>SW (Botón)</td><td>D10</td><td id="pinSw" class="val">1 (HIGH)</td></tr>
+          <tr><td>Buzzer (+)</td><td>D8</td><td id="pinBuzzer" class="val">IDLE</td></tr>
+        </tbody>
+      </table>
+
+      <div id="serial-box">
+        <div id="serial-box-label">Serial TX (x,y,sw\n):</div>
+        <pre id="serialMonitor"></pre>
+      </div>
+    </aside>
+  </div>
 
   <div id="controls-info">
     Teclado PC: W/S (Avanzar/Retroceder) | A/D o Flechas (Girar) | Espacio (Disparar) | M (Mapa) | R (Reiniciar)<br>
-    Joystick KY-023: Mover/Girar (Ejes X/Y) | Disparar (Pulsar botón SW del joystick)
+    Joystick KY-023 (Real o Simulado): Mover/Girar (Ejes X/Y) | Disparar / Confirmar (Pulsar SW en D10)
   </div>
 
-  <script src="game.js?v=25"></script>
+  <script src="game.js?v=31"></script>
+  <script src="arduino_sim.js?v=3"></script>
 </body>
 </html>
