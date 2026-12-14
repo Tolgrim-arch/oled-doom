@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OLED-DOOM — Visual Assembly Guide (Part 1 to Part 12)</title>
+  <style>
+    :root {
+      --background: #f5f5f2;
+      --card: #ffffff;
+      --foreground: #111111;
+      --muted-foreground: #555555;
+      --border: #d4d4ce;
+      --primary: #111111;
+      --primary-foreground: #ffffff;
+      --secondary: #e8e8e2;
+      --secondary-foreground: #111111;
+      --chart-1: #2563eb;
+      --chart-2: #d97706;
+      --chart-3: #16a34a;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2 { margin: 0; }
+    p, ol, ul { margin: 0; }
+    ol, ul { padding-left: 1.25rem; }
+    .list-decimal { list-style: decimal; }
+    .pl-4 { padding-left: 1rem; }
+    .sticky { position: sticky; top: 0; z-index: 30; }
+    .top-0 { top: 0; }
+    .z-30 { z-index: 30; }
+    .m-0 { margin: 0; }
+    .p-0 { padding: 0; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .max-w-5xl { max-width: 64rem; margin-left: auto; margin-right: auto; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pb-0\.5 { padding-bottom: 0.125rem; }
+    .pb-3 { padding-bottom: 0.75rem; }
+    .pb-4 { padding-bottom: 1rem; }
+    .pb-6 { padding-bottom: 1.5rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-2\.5 { margin-bottom: 0.625rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .space-y-6 > * + * { margin-top: 1.5rem; }
+    .flex { display: flex; }
+    .inline-block { display: inline-block; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .w-full { width: 100%; }
+    .w-4 { width: 1rem; }
+    .h-4 { height: 1rem; }
+    .w-7 { width: 1.75rem; }
+    .h-7 { height: 1.75rem; }
+    .h-24 { height: 6rem; }
+    .h-auto { height: auto; }
+    .max-w-\[360px\] { max-width: 360px; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .overflow-x-auto { overflow-x: auto; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .border { border: 1px solid var(--border); }
+    .border-2 { border: 2px solid var(--border); }
+    .border-b { border-bottom: 1px solid var(--border); }
+    .border-b-2 { border-bottom: 2px solid var(--border); }
+    .border-current { border-color: currentColor; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-black { font-weight: 900; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .leading-none { line-height: 1; }
+    .cursor-pointer { cursor: pointer; }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--foreground\)\] { border-color: var(--foreground); }
+    button { background: transparent; color: inherit; font: inherit; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    @media (min-width: 640px) {
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-end { align-items: flex-end; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+      .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:col-span-2 { grid-column: span 2 / span 2; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+  <style>
+    .ikea-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      border: 2px solid currentColor;
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .manual-svg text {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      fill: currentColor;
+    }
+    .manual-svg .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .manual-svg .accent-fill {
+      fill: var(--chart-1);
+    }
+    .manual-svg .accent-stroke {
+      stroke: var(--chart-1);
+    }
+    .manual-svg .warn-fill {
+      fill: var(--chart-2);
+    }
+    .manual-svg .warn-stroke {
+      stroke: var(--chart-2);
+    }
+    .manual-svg .ok-fill {
+      fill: var(--chart-3);
+    }
+    .manual-svg .ok-stroke {
+      stroke: var(--chart-3);
+    }
+    .page-hidden {
+      display: none !important;
+    }
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .booklet-page {
+        display: block !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+        border: 2px solid #111111 !important;
+        box-shadow: none !important;
+        break-after: page;
+        page-break-after: always;
+        margin: 0 0 12px 0 !important;
+      }
+      .booklet-page:last-of-type {
+        break-after: auto;
+        page-break-after: auto;
+      }
+      .print-ink {
+        color: #111111 !important;
+        border-color: #111111 !important;
+      }
+      .print-muted {
+        color: #444444 !important;
+      }
+      .print-card {
+        background: #ffffff !important;
+        border-color: #111111 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- Top bar -->
+  <header class="no-print sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-3 py-2.5">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 text-xs font-black tracking-widest border-2 border-[var(--foreground)] uppercase">OLED-DOOM</span>
+        <span class="text-xs sm:text-sm font-semibold truncate">Visual assembly guide · Part 1 to 12</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnModeStep" type="button" class="px-2.5 py-1 text-xs font-bold rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+          Step by step
+        </button>
+        <button id="btnModeAll" type="button" class="px-2.5 py-1 text-xs font-bold rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+          View all
+        </button>
+        <button id="btnPrint" type="button" class="px-2.5 py-1 text-xs font-bold rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">
+          Print / PDF
+        </button>
+      </div>
+    </div>
+
+    <nav id="pageNav" class="max-w-5xl mx-auto mt-2 flex items-center gap-1 overflow-x-auto whitespace-nowrap pb-0.5 text-xs">
+      <button type="button" data-goto="0" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Start</button>
+      <button type="button" data-goto="1" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Parts 1–12</button>
+      <button type="button" data-goto="2" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">L-Strips</button>
+      <button type="button" data-goto="3" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Step 1</button>
+      <button type="button" data-goto="4" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Step 2</button>
+      <button type="button" data-goto="5" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Step 3</button>
+      <button type="button" data-goto="6" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Step 4</button>
+      <button type="button" data-goto="7" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Step 5</button>
+      <button type="button" data-goto="8" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Step 6</button>
+      <button type="button" data-goto="9" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Step 7</button>
+      <button type="button" data-goto="10" class="nav-pill px-2.5 py-1 rounded border border-[var(--border)] font-bold cursor-pointer">Step 8</button>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 py-4 space-y-6">
+
+    <!-- ==================== PAGE 0: START ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-5" data-page="0">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-2 border-[var(--border)] pb-4 print-ink">
+        <div>
+          <div class="inline-block px-2.5 py-0.5 text-xs font-black tracking-widest border-2 border-current mb-2">VISUAL ASSEMBLY GUIDE</div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-none">OLED-DOOM ARCADE</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] print-muted mt-1.5">
+            Cardboard arcade cabinet · 14 × 19 × 24.5 cm · Part 1 to Part 12
+          </p>
+        </div>
+        <div class="text-xs font-mono border border-[var(--border)] rounded px-3 py-2 print-card">
+          <div><strong>13</strong> cardboard pieces</div>
+          <div><strong>1</strong> L-strip corner method</div>
+          <div><strong>8</strong> illustrated steps</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+        <!-- Cover overview illustration -->
+        <div class="border border-[var(--border)] rounded-lg p-3 flex flex-col items-center print-card">
+          <svg viewBox="0 0 380 320" class="manual-svg w-full max-w-[360px] h-auto" aria-label="Overview diagram with part labels">
+            <ellipse cx="190" cy="292" rx="120" ry="12" fill="currentColor" opacity="0.08" />
+            <!-- BACK / FRONT direction -->
+            <text x="54" y="24" text-anchor="middle" font-size="12" font-weight="900">← BACK</text>
+            <text x="326" y="24" text-anchor="middle" font-size="12" font-weight="900">FRONT →</text>
+            <!-- 6xAA battery pack outside back -->
+            <rect x="20" y="220" width="58" height="38" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="2" stroke-dasharray="4,3"/>
+            <text x="49" y="238" text-anchor="middle" font-size="12" font-weight="800">6×AA</text>
+            <text x="49" y="252" text-anchor="middle" font-size="11">(outside)</text>
+            <path d="M78 238 C 95 238, 102 232, 114 232" fill="none" stroke="currentColor" stroke-width="2"/>
+            <!-- Left side panel (Part 1) -->
+            <polygon points="112,265 222,285 222,200 162,180 142,110 169,95 161,55 112,45" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Roof (Part 8) -->
+            <polygon points="112,45 161,55 251,37 202,27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Marquee (Part 7) -->
+            <polygon points="161,55 169,95 259,77 251,37" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <text x="210" y="71" text-anchor="middle" font-size="13" font-weight="900" transform="rotate(-11 210 71)">OLED-DOOM</text>
+            <!-- Visor (Part 6) -->
+            <polygon points="169,95 142,110 232,92 259,77" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Screen (Part 5) -->
+            <polygon points="142,110 162,180 252,162 232,92" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="173,123 205,117 213,146 181,152" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
+            <polygon points="180,129 200,125 204,139 184,143" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="222" cy="113" r="1.8" fill="currentColor"/><circle cx="229" cy="111" r="1.8" fill="currentColor"/>
+            <circle cx="225" cy="118" r="1.8" fill="currentColor"/><circle cx="232" cy="116" r="1.8" fill="currentColor"/>
+            <circle cx="228" cy="123" r="1.8" fill="currentColor"/>
+            <!-- Joystick (Part 4) -->
+            <polygon points="162,180 222,200 312,182 252,162" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <ellipse cx="237" cy="181" rx="12" ry="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="237" y1="181" x2="237" y2="165" stroke="currentColor" stroke-width="3"/>
+            <ellipse cx="237" cy="163" rx="9" ry="4.5" fill="currentColor"/>
+            <!-- Lower front (Part 3) -->
+            <polygon points="222,200 222,285 312,267 312,182" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="251" y1="37" x2="259" y2="77" stroke="currentColor" stroke-width="2"/>
+            <line x1="232" y1="92" x2="252" y2="162" stroke="currentColor" stroke-width="2"/>
+            <line x1="252" y1="162" x2="312" y2="182" stroke="currentColor" stroke-width="2"/>
+            <!-- Callouts -->
+            <line x1="200" y1="138" x2="315" y2="112" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <text x="319" y="116" font-size="12" font-weight="800">Screen</text>
+            <line x1="232" y1="115" x2="315" y2="92" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <text x="319" y="96" font-size="12" font-weight="800">Speaker</text>
+            <line x1="246" y1="165" x2="320" y2="152" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <text x="324" y="156" font-size="12" font-weight="800">Joystick</text>
+            <!-- Dimensions -->
+            <text x="272" y="303" text-anchor="middle" font-size="12" font-weight="700" class="mono">14 cm</text>
+            <text x="160" y="302" text-anchor="middle" font-size="12" font-weight="700" class="mono">19 cm</text>
+            <text x="336" y="226" font-size="12" font-weight="700" class="mono">24.5</text>
+            <!-- Badges -->
+            <circle cx="128" cy="150" r="11" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/><text x="128" y="154" text-anchor="middle" font-size="12" font-weight="800">1</text>
+            <circle cx="268" cy="234" r="11" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/><text x="268" y="238" text-anchor="middle" font-size="12" font-weight="800">3</text>
+            <circle cx="272" cy="182" r="11" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/><text x="272" y="186" text-anchor="middle" font-size="12" font-weight="800">4</text>
+            <circle cx="160" cy="146" r="11" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/><text x="160" y="150" text-anchor="middle" font-size="12" font-weight="800">5</text>
+            <circle cx="272" cy="56" r="11" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/><text x="272" y="60" text-anchor="middle" font-size="12" font-weight="800">7</text>
+            <circle cx="182" cy="30" r="11" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/><text x="182" y="34" text-anchor="middle" font-size="12" font-weight="800">8</text>
+          </svg>
+        </div>
+
+        <!-- What you need & 3 rules -->
+        <div class="space-y-4">
+          <div class="border border-[var(--border)] rounded-lg p-3 print-card">
+            <h2 class="text-sm font-black uppercase tracking-wider mb-2.5">What you need on your desk</h2>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="flex items-center gap-2">
+                <svg viewBox="0 0 32 32" class="manual-svg w-7 h-7 shrink-0"><rect x="4" y="6" width="24" height="20" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="8" y1="22" x2="24" y2="10" stroke="currentColor" stroke-width="1.4"/></svg>
+                <span>2 mm greyboard</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg viewBox="0 0 32 32" class="manual-svg w-7 h-7 shrink-0"><path d="M5 25 L20 10 L24 14 L9 29 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 10 L26 4 L28 10 L24 14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span>Utility knife + ruler</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg viewBox="0 0 32 32" class="manual-svg w-7 h-7 shrink-0"><path d="M12 10 L20 10 L22 27 L10 27 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><polygon points="14,10 16,4 18,10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span>White PVA glue</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg viewBox="0 0 32 32" class="manual-svg w-7 h-7 shrink-0"><circle cx="14" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="14" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="22" y1="12" x2="29" y2="12" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span>Masking tape</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg viewBox="0 0 32 32" class="manual-svg w-7 h-7 shrink-0"><polyline points="7,6 7,25 26,25" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="7,17 15,17 15,25" fill="none" stroke="currentColor" stroke-width="1.5" class="accent-stroke"/></svg>
+                <span>Cardstock for corners</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg viewBox="0 0 32 32" class="manual-svg w-7 h-7 shrink-0"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3,2"/><line x1="16" y1="6" x2="16" y2="26" stroke="currentColor" stroke-width="1.6"/><line x1="6" y1="16" x2="26" y2="16" stroke="currentColor" stroke-width="1.6"/></svg>
+                <span>Long jumpers (20 cm)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="border-2 border-[var(--border)] rounded-lg p-2.5 print-card">
+              <strong>1. Cut gently:</strong> make 3 or 4 light passes with the knife along the same line — never force it in a single cut.
+            </div>
+            <div class="border-2 border-[var(--border)] rounded-lg p-2.5 print-card">
+              <strong>2. Reinforce with L-strips:</strong> every corner is reinforced on the inside with folded cardstock strips (see the <em>L-Strips</em> page).
+            </div>
+            <div class="border-2 border-[var(--border)] rounded-lg p-2.5 print-card">
+              <strong>3. No glue on electronics:</strong> never apply PVA glue to the Arduino, OLED screen, or joystick; use cardboard stops or tape so parts stay removable.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 1: YOUR 12 PARTS + PART 1 TEMPLATE ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="1">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-[var(--muted-foreground)] print-muted">Cut list · 2 mm greyboard</span>
+          <h2 class="text-xl sm:text-2xl font-black">Your 12 parts (Part 1 to Part 12)</h2>
+        </div>
+        <span id="cutProgress" class="no-print text-xs font-mono px-2.5 py-1 rounded border border-[var(--border)]">0 / 12 ready</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Part 1 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">1</span>
+              <div>
+                <div class="text-sm font-black">Part 1 · Side panels</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">19.0 × 24.5 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×2</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 120" class="manual-svg w-full h-24">
+            <rect x="25" y="10" width="90" height="102" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3,3" opacity="0.45"/>
+            <polygon points="25,112 115,112 115,72 78,66 64,33 80,27 75,10 25,10" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <text x="64" y="92" text-anchor="middle" font-size="12" font-weight="800">×2 identical</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">See large template below to trace it</div>
+        </label>
+
+        <!-- Part 2 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">2</span>
+              <div>
+                <div class="text-sm font-black">Part 2 · Floor</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.6 × 19.0 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="30" y="16" width="120" height="64" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="52" text-anchor="middle" font-size="12" class="mono">13.6 × 19.0</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Bottom floor of the cabinet</div>
+        </label>
+
+        <!-- Part 3 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">3</span>
+              <div>
+                <div class="text-sm font-black">Part 3 · Lower front</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.6 × 9.1 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="30" y="24" width="120" height="48" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="52" text-anchor="middle" font-size="12" class="mono">13.6 × 9.1</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Front wall below the joystick</div>
+        </label>
+
+        <!-- Part 4 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">4</span>
+              <div>
+                <div class="text-sm font-black">Part 4 · Joystick</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.6 × 8.1 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="30" y="24" width="120" height="48" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <circle cx="90" cy="48" r="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3,2"/>
+            <text x="90" y="52" text-anchor="middle" font-size="12" font-weight="700">2.8</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Control panel for the joystick</div>
+        </label>
+
+        <!-- Part 5 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">5</span>
+              <div>
+                <div class="text-sm font-black">Part 5 · Screen</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.6 × 8.3 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="30" y="22" width="120" height="52" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <rect x="75" y="40" width="30" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3,2"/>
+            <circle cx="122" cy="34" r="1.8" fill="currentColor"/><circle cx="128" cy="34" r="1.8" fill="currentColor"/>
+            <circle cx="125" cy="40" r="1.8" fill="currentColor"/><circle cx="131" cy="40" r="1.8" fill="currentColor"/>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Screen window + speaker holes</div>
+        </label>
+
+        <!-- Part 6 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">6</span>
+              <div>
+                <div class="text-sm font-black">Part 6 · Visor</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.6 × 3.8 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="30" y="32" width="120" height="32" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="52" text-anchor="middle" font-size="12" class="mono">13.6 × 3.8</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Overhang above the screen</div>
+        </label>
+
+        <!-- Part 7 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">7</span>
+              <div>
+                <div class="text-sm font-black">Part 7 · Marquee</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.6 × 4.1 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="30" y="31" width="120" height="34" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="52" text-anchor="middle" font-size="12" font-weight="900">OLED-DOOM</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Upper front title banner</div>
+        </label>
+
+        <!-- Part 8 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">8</span>
+              <div>
+                <div class="text-sm font-black">Part 8 · Roof</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.6 × 10.5 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="30" y="20" width="120" height="56" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="52" text-anchor="middle" font-size="12" class="mono">13.6 × 10.5</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Top cover of the cabinet</div>
+        </label>
+
+        <!-- Part 9 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">9</span>
+              <div>
+                <div class="text-sm font-black">Part 9 · Drawer base</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.0 × 18.2 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="34" y="16" width="112" height="64" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <rect x="44" y="24" width="38" height="44" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <rect x="92" y="24" width="44" height="48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3,2"/>
+            <text x="63" y="50" text-anchor="middle" font-size="12">Arduino</text>
+            <text x="114" y="50" text-anchor="middle" font-size="11">Breadbd</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Sliding tray entering from back</div>
+        </label>
+
+        <!-- Part 10 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">10</span>
+              <div>
+                <div class="text-sm font-black">Part 10 · Drawer back</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.4 × 5.0 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <path d="M30,28 L108,28 A8,8 0 0,0 124,28 L150,28 L150,68 L30,68 Z" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <rect x="42" y="43" width="16" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="64" y="43" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">USB, battery & finger notch</div>
+        </label>
+
+        <!-- Part 11 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">11</span>
+              <div>
+                <div class="text-sm font-black">Part 11 · Back lid</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.6 × 18.9 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="52" y="14" width="76" height="68" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="52" text-anchor="middle" font-size="12" class="mono">13.6×18.9</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Removable panel for easy access</div>
+        </label>
+
+        <!-- Part 12 -->
+        <label class="border border-[var(--border)] rounded-lg p-3 flex flex-col gap-2 cursor-pointer print-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="ikea-badge">12</span>
+              <div>
+                <div class="text-sm font-black">Part 12 · Top back brace</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)] print-muted">13.6 × 1.5 cm</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-1.5 py-0.5 border border-current rounded">×1</span>
+              <input type="checkbox" class="piece-chk no-print accent-[var(--primary)] w-4 h-4" />
+            </div>
+          </div>
+          <svg viewBox="0 0 180 96" class="manual-svg w-full h-24">
+            <rect x="30" y="38" width="120" height="20" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="52" text-anchor="middle" font-size="12" class="mono">13.6 × 1.5</text>
+          </svg>
+          <div class="text-xs text-[var(--muted-foreground)] print-muted">Stops the back lid at the top</div>
+        </label>
+      </div>
+
+      <!-- Large template for tracing Part 1 -->
+      <div class="border border-[var(--border)] rounded-lg p-3 space-y-3 print-card">
+        <div class="text-xs font-black uppercase tracking-wider">How to draw and cut Part 1 (×2) — the 3-line trick</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <svg viewBox="0 0 380 250" class="manual-svg w-full h-auto">
+            <!-- Full rectangle 19 x 24.5 -->
+            <rect x="65" y="18" width="190" height="205" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <!-- Scrap area upper right -->
+            <polygon points="170,18 255,18 255,143 175,131 145,64 180,52" fill="currentColor" fill-opacity="0.06"/>
+            <text x="215" y="75" text-anchor="middle" font-size="12" font-weight="700">SCRAP</text>
+            <text x="215" y="92" text-anchor="middle" font-size="11">(save for stops)</text>
+            <!-- Real Part 1 outline -->
+            <polygon points="65,223 255,223 255,143 175,131 145,64 180,52 170,18 65,18" fill="var(--chart-1)" fill-opacity="0.12" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- 3 horizontal guide lines -->
+            <line x1="65" y1="52" x2="255" y2="52" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3,3" class="accent-stroke"/>
+            <line x1="65" y1="64" x2="255" y2="64" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3,3" class="accent-stroke"/>
+            <line x1="65" y1="131" x2="255" y2="131" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3,3" class="accent-stroke"/>
+            <!-- Heights measured from bottom -->
+            <text x="58" y="56" text-anchor="end" font-size="12" font-weight="800">20.5</text>
+            <text x="58" y="70" text-anchor="end" font-size="12" font-weight="800">19 cm</text>
+            <text x="58" y="135" text-anchor="end" font-size="12" font-weight="800">11 cm</text>
+            <text x="262" y="185" font-size="12" font-weight="800">9.5 cm</text>
+            <text x="118" y="14" text-anchor="middle" font-size="12" font-weight="800">10.5 cm</text>
+            <!-- Points measured from left edge -->
+            <circle cx="170" cy="18" r="4" class="accent-fill"/>
+            <circle cx="180" cy="52" r="4" class="accent-fill"/><text x="190" y="48" font-size="12" font-weight="800">11.5</text>
+            <circle cx="145" cy="64" r="4" class="accent-fill"/><text x="116" y="61" font-size="12" font-weight="800">8 cm</text>
+            <circle cx="175" cy="131" r="4" class="accent-fill"/><text x="130" y="126" font-size="12" font-weight="800">11 cm →</text>
+            <circle cx="255" cy="143" r="4" class="accent-fill"/>
+            <text x="160" y="242" text-anchor="middle" font-size="12" class="mono">19.0 cm wide × 24.5 cm tall</text>
+          </svg>
+          <ol class="list-decimal pl-4 space-y-1.5 text-xs text-[var(--muted-foreground)] print-muted">
+            <li>Cut a rectangle measuring <strong>19 × 24.5 cm</strong>.</li>
+            <li>Measure up from the bottom edge and draw the <strong>3 blue guide lines</strong> at <strong>11 cm</strong>, <strong>19 cm</strong>, and <strong>20.5 cm</strong> height.</li>
+            <li>From the left edge mark each point along its line: <strong>11 cm</strong> on the bottom line, <strong>8 cm</strong> on the middle line, and <strong>11.5 cm</strong> on the top line.</li>
+            <li>Mark <strong>10.5 cm</strong> along the top edge and <strong>9.5 cm</strong> up the right edge. Connect those points, cut off the scrap, and use this <strong>Part 1</strong> as a template to trace the second one.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: HOW TO USE L-STRIPS ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="2">
+      <div class="flex items-center gap-3 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <span class="px-2.5 py-1 text-lg font-black border-2 border-current rounded">L</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">How to use cardstock L-strips (hidden reinforcement)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted mt-0.5">
+            This is how every corner is glued from the inside so joints never come apart
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 1. Cut and score -->
+        <div class="border border-[var(--border)] rounded-lg p-3 space-y-2 print-card">
+          <div class="text-sm font-black">1. Cut & score the center</div>
+          <svg viewBox="0 0 240 160" class="manual-svg w-full h-auto">
+            <rect x="25" y="45" width="190" height="56" fill="var(--chart-1)" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
+            <rect x="35" y="26" width="170" height="22" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="55" y1="48" x2="55" y2="41" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="85" y1="48" x2="85" y2="41" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="115" y1="48" x2="115" y2="41" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="145" y1="48" x2="145" y2="41" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="175" y1="48" x2="175" y2="41" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="25" y1="73" x2="215" y2="73" stroke="currentColor" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="18" y="62" text-anchor="end" font-size="12" font-weight="800">1</text>
+            <text x="18" y="92" text-anchor="end" font-size="12" font-weight="800">1</text>
+            <text x="120" y="122" text-anchor="middle" font-size="12" font-weight="700">2 cm wide strip</text>
+            <text x="120" y="140" text-anchor="middle" font-size="12">(length: 8 to 16 cm)</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted">Cut ~12 cardstock (or kraft paper) strips <strong>2 cm</strong> wide and score them right down the middle (<strong>1 cm + 1 cm</strong>).</p>
+        </div>
+
+        <!-- 2. Fold and apply glue -->
+        <div class="border border-[var(--border)] rounded-lg p-3 space-y-2 print-card">
+          <div class="text-sm font-black">2. Fold into an L & apply glue</div>
+          <svg viewBox="0 0 240 160" class="manual-svg w-full h-auto">
+            <polygon points="55,34 155,58 155,104 55,80" fill="var(--chart-1)" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
+            <polygon points="55,80 155,104 202,82 102,58" fill="var(--chart-1)" fill-opacity="0.14" stroke="currentColor" stroke-width="2"/>
+            <path d="M72,56 Q90,50 105,62 Q122,74 140,68" fill="none" stroke="var(--chart-2)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M90,82 Q110,76 130,86 Q150,94 170,84" fill="none" stroke="var(--chart-2)" stroke-width="3" stroke-linecap="round"/>
+            <text x="120" y="24" text-anchor="middle" font-size="12" font-weight="800">PVA glue on OUTSIDE of L</text>
+            <text x="120" y="132" text-anchor="middle" font-size="12" font-weight="700">Thin layer (do not soak)</text>
+            <text x="38" y="88" font-size="12" font-weight="800">90°</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted">Fold in half to form an <strong>L</strong> and spread a <strong>thin</strong> layer of PVA glue on the outer faces that touch the cardboard.</p>
+        </div>
+
+        <!-- 3. Glue on the inside -->
+        <div class="border border-[var(--border)] rounded-lg p-3 space-y-2 print-card">
+          <div class="text-sm font-black">3. Glue on the INSIDE</div>
+          <svg viewBox="0 0 240 160" class="manual-svg w-full h-auto">
+            <rect x="42" y="24" width="12" height="96" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/>
+            <rect x="42" y="108" width="118" height="12" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/>
+            <polyline points="58,52 58,104 114,104" fill="none" stroke="var(--chart-1)" stroke-width="6" stroke-linejoin="miter"/>
+            <polyline points="58,52 58,104 114,104" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="92" y1="70" x2="68" y2="94" stroke="currentColor" stroke-width="2"/>
+            <polygon points="65,97 73,94 68,89" fill="currentColor"/>
+            <text x="140" y="42" text-anchor="middle" font-size="12" font-weight="800" class="ok-fill">✓ ON INSIDE</text>
+            <text x="140" y="58" text-anchor="middle" font-size="12">(strong & neat)</text>
+            <rect x="135" y="76" width="90" height="44" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <text x="180" y="95" text-anchor="middle" font-size="12" font-weight="800" class="warn-fill">✗ No L-strip</text>
+            <text x="180" y="111" text-anchor="middle" font-size="12">comes loose</text>
+            <text x="120" y="144" text-anchor="middle" font-size="12" font-weight="700">Press 20–30 sec with finger</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted">Always glue it <strong>inside</strong> the corner so the outside looks clean. On the floor (<strong>Part 2</strong>), flatten it thoroughly so the drawer glides smoothly.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 1: CUT ALL HOLES ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="3">
+      <div class="flex items-center gap-3 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <span class="text-4xl font-black leading-none">1</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">Cut all holes before gluing</h2>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted flex flex-wrap items-center gap-1.5 mt-0.5">
+            <span>With loose pieces flat on the table:</span>
+            <span class="ikea-badge">4</span><span class="ikea-badge">5</span><span class="ikea-badge">10</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Part 4 -->
+        <div class="border border-[var(--border)] rounded-lg p-3 space-y-2 print-card">
+          <div class="flex items-center gap-2 font-black text-sm"><span class="ikea-badge">4</span> Joystick</div>
+          <svg viewBox="0 0 240 175" class="manual-svg w-full h-auto">
+            <rect x="20" y="42" width="160" height="92" fill="none" stroke="currentColor" stroke-width="2.2"/>
+            <line x1="100" y1="36" x2="100" y2="140" stroke="currentColor" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+            <line x1="14" y1="88" x2="186" y2="88" stroke="currentColor" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+            <circle cx="100" cy="88" r="22" fill="var(--chart-1)" fill-opacity="0.14" stroke="currentColor" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="100" y="92" text-anchor="middle" font-size="13" font-weight="800">2.8 cm</text>
+            <path d="M192,64 Q208,54 224,64 L220,72 L196,72 Z" fill="currentColor"/>
+            <line x1="208" y1="50" x2="208" y2="30" stroke="currentColor" stroke-width="2"/>
+            <polygon points="208,26 203,34 213,34" fill="currentColor"/>
+            <text x="208" y="20" text-anchor="middle" font-size="11" font-weight="800">Pull cap</text>
+            <rect x="204" y="78" width="8" height="16" fill="currentColor"/>
+            <rect x="192" y="94" width="32" height="8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <text x="100" y="156" text-anchor="middle" font-size="12" class="mono">13.6 × 8.1 cm</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted">Cut a <strong>2.8 cm</strong> circle in the center of <strong>Part 4</strong>. Pull the black cap straight off the joystick and test that it moves freely.</p>
+        </div>
+
+        <!-- Part 5 -->
+        <div class="border border-[var(--border)] rounded-lg p-3 space-y-2 print-card">
+          <div class="flex items-center gap-2 font-black text-sm"><span class="ikea-badge">5</span> Screen & speaker</div>
+          <svg viewBox="0 0 240 175" class="manual-svg w-full h-auto">
+            <text x="120" y="20" text-anchor="middle" font-size="12" font-weight="800">↑ TOP (toward roof)</text>
+            <rect x="20" y="32" width="200" height="106" fill="none" stroke="currentColor" stroke-width="2.2"/>
+            <rect x="78" y="54" width="60" height="60" fill="none" stroke="var(--chart-2)" stroke-width="1.8" stroke-dasharray="3,2"/>
+            <rect x="84" y="70" width="48" height="28" fill="var(--chart-1)" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/>
+            <text x="108" y="88" text-anchor="middle" font-size="12" font-weight="800">2.4×1.4</text>
+            <text x="108" y="130" text-anchor="middle" font-size="12" font-weight="700">Glass only</text>
+            <circle cx="176" cy="52" r="2.6" fill="currentColor"/><circle cx="186" cy="52" r="2.6" fill="currentColor"/>
+            <circle cx="171" cy="60" r="2.6" fill="currentColor"/><circle cx="181" cy="60" r="2.6" fill="currentColor"/><circle cx="191" cy="60" r="2.6" fill="currentColor"/>
+            <circle cx="176" cy="68" r="2.6" fill="currentColor"/><circle cx="186" cy="68" r="2.6" fill="currentColor"/>
+            <text x="181" y="85" text-anchor="middle" font-size="12" font-weight="800">5–7 holes</text>
+            <text x="120" y="156" text-anchor="middle" font-size="12" class="mono">13.6 × 8.3 cm</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted">Cut <strong>only the black glass rectangle</strong> (~2.4 × 1.4 cm), never the full 2.7 cm PCB square or the screen will fall through. Punch 5–7 small holes at the upper right with a nail.</p>
+        </div>
+
+        <!-- Part 10 -->
+        <div class="border border-[var(--border)] rounded-lg p-3 space-y-2 print-card">
+          <div class="flex items-center gap-2 font-black text-sm"><span class="ikea-badge">10</span> Rear cable ports</div>
+          <svg viewBox="0 0 240 175" class="manual-svg w-full h-auto">
+            <path d="M25,44 L145,44 A14,14 0 0,0 173,44 L215,44 L215,126 L25,126 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
+            <rect x="48" y="80" width="28" height="24" fill="var(--chart-1)" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
+            <rect x="54" y="132" width="16" height="14" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="62" y1="130" x2="62" y2="112" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="62,108 58,116 66,116" fill="currentColor"/>
+            <text x="62" y="72" text-anchor="middle" font-size="12" font-weight="800">USB</text>
+            <rect x="94" y="80" width="24" height="24" fill="var(--chart-1)" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
+            <circle cx="106" cy="138" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="106" y1="129" x2="106" y2="112" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="106,108 102,116 110,116" fill="currentColor"/>
+            <text x="106" y="72" text-anchor="middle" font-size="12" font-weight="800">Power</text>
+            <text x="159" y="28" text-anchor="middle" font-size="12" font-weight="800">Pull here</text>
+            <text x="120" y="162" text-anchor="middle" font-size="12" class="mono">13.4 × 5.0 cm</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted">Rest the Arduino on <strong>Part 9</strong> and hold <strong>Part 10</strong> behind it to mark the USB and DC power openings (cut them slightly loose). Cut a small finger notch at the top edge.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: BUILD THE DRAWER ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="4">
+      <div class="flex items-center gap-3 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <span class="text-4xl font-black leading-none">2</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">Build the drawer for the Arduino</h2>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted flex items-center gap-1.5 mt-0.5">
+            <span>Use:</span>
+            <span class="ikea-badge">9</span><span>+</span><span class="ikea-badge">10</span>
+            <span>+ L-strips + cardboard stops</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        <div class="md:col-span-2 border border-[var(--border)] rounded-lg p-3 print-card">
+          <svg viewBox="0 0 430 230" class="manual-svg w-full h-auto">
+            <text x="85" y="22" text-anchor="middle" font-size="12" font-weight="800">Side view</text>
+            <rect x="25" y="155" width="125" height="10" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
+            <rect x="15" y="75" width="10" height="90" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2"/>
+            <polyline points="29,120 29,151 62,151" fill="none" stroke="var(--chart-1)" stroke-width="5"/>
+            <text x="80" y="128" font-size="12" font-weight="800">L-strip</text>
+            <text x="42" y="144" font-size="12" font-weight="800">90°</text>
+            <circle cx="20" cy="56" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="20" y="60" text-anchor="middle" font-size="12" font-weight="800">10</text>
+            <circle cx="95" cy="184" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="95" y="188" text-anchor="middle" font-size="12" font-weight="800">9</text>
+
+            <line x1="172" y1="16" x2="172" y2="215" stroke="currentColor" stroke-width="1" stroke-dasharray="4,4" opacity="0.4"/>
+
+            <text x="300" y="22" text-anchor="middle" font-size="12" font-weight="800">Top view (on the table)</text>
+            <rect x="200" y="40" width="196" height="10" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="2"/>
+            <text x="195" y="34" font-size="12" font-weight="700">2 mm</text>
+            <text x="380" y="34" font-size="12" font-weight="700">2 mm</text>
+            <rect x="208" y="50" width="180" height="145" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="2"/>
+            <rect x="218" y="54" width="66" height="102" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4,2"/>
+            <rect x="226" y="45" width="16" height="12" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="252" y="45" width="14" height="12" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
+            <text x="251" y="108" text-anchor="middle" font-size="12" font-weight="800">Arduino</text>
+            <rect x="304" y="58" width="70" height="128" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4,2"/>
+            <text x="339" y="124" text-anchor="middle" font-size="11" font-weight="800">Breadboard</text>
+            <rect x="212" y="96" width="6" height="22" fill="var(--chart-1)" stroke="currentColor" stroke-width="1.2"/>
+            <rect x="284" y="96" width="6" height="22" fill="var(--chart-1)" stroke="currentColor" stroke-width="1.2"/>
+            <rect x="236" y="156" width="28" height="7" fill="var(--chart-1)" stroke="currentColor" stroke-width="1.2"/>
+            <rect x="324" y="186" width="28" height="7" fill="var(--chart-1)" stroke="currentColor" stroke-width="1.2"/>
+            <text x="298" y="214" text-anchor="middle" font-size="12" font-weight="800" class="warn-fill">✗ NO glue on boards (stops only)</text>
+          </svg>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="border border-[var(--border)] rounded-lg p-3 space-y-1.5 print-card">
+            <ol class="list-decimal pl-4 space-y-1.5 text-[var(--muted-foreground)] print-muted">
+              <li>Glue <strong>Part 10</strong> upright against the rear edge of <strong>Part 9</strong>, centered (leaving <strong>2 mm</strong> overhang on each side).</li>
+              <li>Reinforce the inside corner with an <strong>L-strip</strong> (without blocking the USB or DC cutouts) and let it set for 15 min.</li>
+              <li>Place the Arduino (aligned with the ports) and breadboard beside it. Glue small <strong>cardboard stops</strong> around them so they cannot shift — <strong>never put glue on the boards</strong>.</li>
+            </ol>
+          </div>
+          <div class="border border-[var(--border)] rounded-lg px-3 py-2 print-card">
+            <strong>Ready when:</strong> you can plug in the USB cable without the Arduino sliding, and still lift the board straight out by hand.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: START THE BOX ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="5">
+      <div class="flex items-center gap-3 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <span class="text-4xl font-black leading-none">3</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">Start the box on one side panel</h2>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted flex flex-wrap items-center gap-1.5 mt-0.5">
+            <span>Use:</span>
+            <span class="ikea-badge">1</span><span>(one)</span>
+            <span class="ikea-badge">2</span><span class="ikea-badge">3</span><span class="ikea-badge">12</span>
+            <span>+ test the drawer</span><span class="ikea-badge">9</span><span class="ikea-badge">10</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        <div class="md:col-span-2 border border-[var(--border)] rounded-lg p-3 print-card">
+          <svg viewBox="0 0 430 250" class="manual-svg w-full h-auto">
+            <text x="64" y="18" font-size="12" font-weight="800">← BACK</text>
+            <text x="310" y="18" font-size="12" font-weight="800">FRONT →</text>
+            <polygon points="62,216 266,236 286,158 186,148 152,86 192,72 182,38 62,28" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <text x="165" y="192" text-anchor="middle" font-size="12" font-weight="700">Part 1 flat on the TABLE</text>
+            <polygon points="78,176 280,196 322,150 120,130" fill="var(--card)" fill-opacity="0.92" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <polyline points="86,184 268,202" fill="none" stroke="var(--chart-1)" stroke-width="4" stroke-dasharray="5,3"/>
+            <text x="200" y="170" text-anchor="middle" font-size="12" font-weight="800">Use thin paper here</text>
+            <polygon points="274,104 322,56 322,146 274,194" fill="var(--card)" fill-opacity="0.92" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="66,34 114,4 124,10 76,40" transform="translate(0,12)" fill="var(--card)" stroke="currentColor" stroke-width="2.2"/>
+            <line x1="72" y1="196" x2="72" y2="214" stroke="currentColor" stroke-width="2" stroke-dasharray="3,2"/>
+            <polygon points="72,217 68,210 76,210" fill="currentColor"/>
+            <rect x="8" y="138" width="44" height="28" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/>
+            <text x="30" y="156" text-anchor="middle" font-size="12" font-weight="800">9+10</text>
+            <line x1="54" y1="154" x2="108" y2="162" stroke="var(--chart-3)" stroke-width="2.5" stroke-dasharray="4,3"/>
+            <polygon points="113,163 104,157 103,166" class="ok-fill"/>
+            <text x="58" y="182" font-size="12" font-weight="800" class="ok-fill">✓ Test fit</text>
+            <circle cx="102" cy="118" r="12" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="102" y="122" text-anchor="middle" font-size="12" font-weight="800">1</text>
+            <circle cx="208" cy="150" r="12" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="208" y="154" text-anchor="middle" font-size="12" font-weight="800">2</text>
+            <circle cx="300" cy="114" r="12" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="300" y="118" text-anchor="middle" font-size="12" font-weight="800">3</text>
+            <circle cx="104" cy="34" r="12" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="104" y="38" text-anchor="middle" font-size="12" font-weight="800">12</text>
+          </svg>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="border border-[var(--border)] rounded-lg p-3 space-y-1.5 print-card">
+            <ol class="list-decimal pl-4 space-y-1.5 text-[var(--muted-foreground)] print-muted">
+              <li>Lay one <strong>Part 1</strong> flat on the table.</li>
+              <li>Glue <strong>Part 2</strong> (floor) upright along the bottom edge using <strong>thin, well-flattened paper</strong> inside (so the drawer will not snag).</li>
+              <li>Glue <strong>Part 3</strong> (lower front) upright along the front edge, resting on top of the floor.</li>
+              <li>Glue <strong>Part 12</strong> at the top rear corner of the back edge.</li>
+            </ol>
+          </div>
+          <div class="border border-[var(--border)] rounded-lg px-3 py-2 print-card">
+            <strong>Quick test:</strong> slide the drawer (<strong>Part 9 + 10</strong>) over <strong>Part 2</strong> to make sure it glides smoothly before closing the box.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: FRONT & ROOF ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="6">
+      <div class="flex items-center gap-3 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <span class="text-4xl font-black leading-none">4</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">Glue the front panels & roof</h2>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted flex flex-wrap items-center gap-1.5 mt-0.5">
+            <span>In order:</span>
+            <span class="ikea-badge">4</span><span class="ikea-badge">5</span><span class="ikea-badge">6</span><span class="ikea-badge">7</span><span class="ikea-badge">8</span>
+            <span>onto</span><span class="ikea-badge">1</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        <div class="md:col-span-2 border border-[var(--border)] rounded-lg p-3 print-card">
+          <svg viewBox="0 0 430 265" class="manual-svg w-full h-auto">
+            <polygon points="55,245 245,245 245,152 165,137 135,62 170,48 160,12 55,12" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="55" y="236" width="190" height="9" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="237" y="152" width="8" height="84" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="55" y="14" width="15" height="8" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/>
+            <polygon points="262,136 182,121 192,112 272,127" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <line x1="226" y1="125" x2="211" y2="142" stroke="currentColor" stroke-width="2" stroke-dasharray="4,3"/>
+            <polygon points="209,144 212,136 217,140" fill="currentColor"/>
+            <text x="302" y="132" font-size="12" font-weight="800">1st Joystick</text>
+            <polygon points="180,116 150,46 161,42 191,112" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <circle cx="163" cy="54" r="2.2" fill="var(--chart-2)"/><circle cx="166" cy="60" r="2.2" fill="var(--chart-2)"/>
+            <line x1="168" y1="86" x2="151" y2="96" stroke="currentColor" stroke-width="2" stroke-dasharray="4,3"/>
+            <polygon points="149,97 155,91 158,97" fill="currentColor"/>
+            <text x="228" y="72" font-size="12" font-weight="800" class="warn-fill">2nd Holes at TOP ↑!</text>
+            <polygon points="152,42 190,27 195,36 157,51" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <text x="232" y="42" font-size="12" font-weight="800">3rd Visor</text>
+            <polygon points="192,24 182,-12 193,-15 203,21" transform="translate(0,22)" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <text x="236" y="18" font-size="12" font-weight="800">4th Marquee</text>
+            <polygon points="160,-4 55,-4 55,6 160,6" transform="translate(0,8)" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <line x1="108" y1="14" x2="108" y2="30" stroke="currentColor" stroke-width="2" stroke-dasharray="4,3"/>
+            <text x="108" y="46" text-anchor="middle" font-size="12" font-weight="800">5th Roof</text>
+            <circle cx="165" cy="137" r="4" class="accent-fill"/>
+            <circle cx="135" cy="62" r="4" class="accent-fill"/>
+            <circle cx="170" cy="48" r="4" class="accent-fill"/>
+            <circle cx="160" cy="12" r="4" class="accent-fill"/>
+            <circle cx="284" cy="128" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="284" y="132" text-anchor="middle" font-size="12" font-weight="800">4</text>
+            <circle cx="204" cy="76" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="204" y="80" text-anchor="middle" font-size="12" font-weight="800">5</text>
+            <circle cx="212" cy="40" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="212" y="44" text-anchor="middle" font-size="12" font-weight="800">6</text>
+            <circle cx="218" cy="16" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="218" y="20" text-anchor="middle" font-size="12" font-weight="800">7</text>
+            <circle cx="36" cy="14" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="36" y="18" text-anchor="middle" font-size="12" font-weight="800">8</text>
+            <text x="288" y="218" font-size="12" font-weight="700" class="accent-fill">● = L-strip on inside</text>
+          </svg>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="border border-[var(--border)] rounded-lg p-3 space-y-1.5 print-card">
+            <p class="text-[var(--muted-foreground)] print-muted">Glue one by one and reinforce each inside corner with an <strong>L-strip</strong>:</p>
+            <ol class="list-decimal pl-4 space-y-1 text-[var(--muted-foreground)] print-muted">
+              <li><strong>Part 4</strong> (joystick) resting on top of <strong>Part 3</strong>.</li>
+              <li><strong>Part 5</strong> (screen) tilted backward <em>(check that the speaker holes stay at the TOP)</em>.</li>
+              <li><strong>Part 6</strong> (visor) projecting forward.</li>
+              <li><strong>Part 7</strong> (OLED-DOOM marquee) closing the upper front.</li>
+              <li><strong>Part 8</strong> (roof) closing the top and resting on <strong>Part 12</strong> at the back.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: BACK LID STOPS ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="7">
+      <div class="flex items-center gap-3 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <span class="text-4xl font-black leading-none">5</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">Add the rear lid stops</h2>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted flex items-center gap-1.5 mt-0.5">
+            <span>On both</span><span class="ikea-badge">1</span><span>+ 2 scrap cardboard strips (1 × 17 cm)</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        <div class="md:col-span-2 border border-[var(--border)] rounded-lg p-3 print-card">
+          <svg viewBox="0 0 430 235" class="manual-svg w-full h-auto">
+            <text x="115" y="18" text-anchor="middle" font-size="12" font-weight="800">Inside Part 1 (×2)</text>
+            <polygon points="48,215 190,215 190,30 48,30" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="2"/>
+            <rect x="56" y="32" width="14" height="8" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="56" y="42" width="11" height="120" fill="var(--chart-1)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="48" y="162" width="44" height="53" fill="none" stroke="var(--chart-3)" stroke-width="1.6" stroke-dasharray="3,2"/>
+            <text x="100" y="96" font-size="12" font-weight="800">1 thickness (2 mm)</text>
+            <text x="100" y="113" font-size="12">inward from edge</text>
+            <text x="100" y="186" font-size="12" font-weight="800" class="ok-fill">5.5 cm CLEAR</text>
+            <text x="100" y="203" font-size="12">(drawer slides here)</text>
+
+            <circle cx="322" cy="122" r="82" fill="var(--card)" stroke="currentColor" stroke-width="2.2"/>
+            <text x="322" y="64" text-anchor="middle" font-size="12" font-weight="800">Top-down zoom</text>
+            <rect x="260" y="84" width="10" height="72" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="374" y="84" width="10" height="72" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="270" y="94" width="10" height="48" fill="var(--chart-1)" fill-opacity="0.45" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="364" y="94" width="10" height="48" fill="var(--chart-1)" fill-opacity="0.45" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="270" y="84" width="104" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4,2"/>
+            <text x="322" y="120" text-anchor="middle" font-size="12" font-weight="800">Part 11</text>
+            <line x1="322" y1="106" x2="322" y2="96" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="322,93 318,100 326,100" fill="currentColor"/>
+            <text x="322" y="176" text-anchor="middle" font-size="12" font-weight="800" class="ok-fill">✓ Sits flush</text>
+          </svg>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="border border-[var(--border)] rounded-lg p-3 space-y-1.5 print-card">
+            <ol class="list-decimal pl-4 space-y-1.5 text-[var(--muted-foreground)] print-muted">
+              <li>Cut <strong>2 scrap cardboard strips</strong> about 17 cm long by 1 cm wide.</li>
+              <li>Glue one inside <strong>each Part 1</strong> (both the assembled one and the loose one) along the rear edge, recessed <strong>one cardboard thickness (2 mm) inward</strong>. That way <strong>Part 11</strong> stops flush and cannot fall inside.</li>
+              <li>Leave the bottom <strong>5.5 cm</strong> clear so the drawer slides in without colliding.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 6: CLOSE THE BOX ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="8">
+      <div class="flex items-center gap-3 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <span class="text-4xl font-black leading-none">6</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">Close the box & let dry</h2>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted flex items-center gap-1.5 mt-0.5">
+            <span>Use the second</span>
+            <span class="ikea-badge">1</span><span>+ white PVA glue + masking tape</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        <div class="md:col-span-2 border border-[var(--border)] rounded-lg p-3 print-card">
+          <svg viewBox="0 0 430 240" class="manual-svg w-full h-auto">
+            <text x="115" y="18" text-anchor="middle" font-size="12" font-weight="800">1. Glue edges & lower Part 1</text>
+            <polygon points="30,210 120,226 120,152 75,134 60,72 82,60 76,28 30,20" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <polyline points="76,28 82,60 60,72 75,134 120,152 120,226" fill="none" stroke="var(--chart-2)" stroke-width="4" stroke-dasharray="4,3"/>
+            <polygon points="150,216 235,232 235,158 190,140 175,78 197,66 191,34 150,26" fill="var(--card)" fill-opacity="0.9" stroke="currentColor" stroke-width="2.4"/>
+            <line x1="168" y1="44" x2="140" y2="38" stroke="currentColor" stroke-width="2"/>
+            <polygon points="136,37 144,35 143,43" fill="currentColor"/>
+            <line x1="192" y1="156" x2="165" y2="150" stroke="currentColor" stroke-width="2"/>
+            <polygon points="161,149 169,147 168,155" fill="currentColor"/>
+            <circle cx="204" cy="112" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="204" y="116" text-anchor="middle" font-size="12" font-weight="800">1</text>
+
+            <line x1="252" y1="14" x2="252" y2="224" stroke="currentColor" stroke-width="1" stroke-dasharray="4,4" opacity="0.4"/>
+
+            <text x="340" y="18" text-anchor="middle" font-size="12" font-weight="800">2. Masking tape + wait</text>
+            <polygon points="274,212 350,226 350,158 310,142 296,88 316,76 310,48 274,40" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="2"/>
+            <polygon points="310,48 358,38 364,66 316,76" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="316,76 364,66 344,78 296,88" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="296,88 344,78 358,132 310,142" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="310,142 358,132 398,148 350,158" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="350,158 398,148 398,216 350,226" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="282" y="96" width="38" height="10" transform="rotate(-14 301 101)" fill="var(--chart-1)" fill-opacity="0.45" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="332" y="180" width="40" height="10" transform="rotate(-14 352 185)" fill="var(--chart-1)" fill-opacity="0.45" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="292" y="42" width="34" height="10" transform="rotate(-12 309 47)" fill="var(--chart-1)" fill-opacity="0.45" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="395" cy="64" r="22" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <polyline points="395,52 395,64 404,69" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <text x="395" y="100" text-anchor="middle" font-size="12" font-weight="800">1–2 h</text>
+          </svg>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="border border-[var(--border)] rounded-lg p-3 space-y-1.5 print-card">
+            <ol class="list-decimal pl-4 space-y-1.5 text-[var(--muted-foreground)] print-muted">
+              <li>Pre-cut 8–10 strips of masking tape and stick them on the edge of your desk.</li>
+              <li>Apply PVA glue along all exposed edges (<strong>Parts 2, 3, 4, 5, 6, 7, 8, and 12</strong>).</li>
+              <li>Lower the second <strong>Part 1</strong> on top (with its stop facing inward), aligning every corner.</li>
+              <li>Clamp the entire box from the outside with masking tape and let it dry for <strong>1 to 2 hours</strong> undisturbed.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 7: MOUNT ELECTRONICS ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="9">
+      <div class="flex items-center gap-3 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <span class="text-4xl font-black leading-none">7</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">Mount screen, buzzer & joystick</h2>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted flex items-center gap-1.5 mt-0.5">
+            <span>Behind</span>
+            <span class="ikea-badge">5</span><span>and underneath</span><span class="ikea-badge">4</span>
+            <span>· Zero glue so parts stay replaceable</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Screen -->
+        <div class="border border-[var(--border)] rounded-lg p-3 space-y-2 print-card">
+          <div class="flex items-center gap-2 font-black text-sm"><span class="ikea-badge">5</span> OLED Screen</div>
+          <svg viewBox="0 0 230 155" class="manual-svg w-full h-auto">
+            <rect x="20" y="16" width="190" height="100" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="75" y="30" width="80" height="68" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="2"/>
+            <rect x="61" y="38" width="14" height="52" fill="var(--chart-1)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="155" y="38" width="14" height="52" fill="var(--chart-1)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="52" y="56" width="126" height="16" fill="var(--card)" fill-opacity="0.85" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4,2"/>
+            <text x="115" y="68" text-anchor="middle" font-size="12" font-weight="800">Masking tape</text>
+            <line x1="94" y1="98" x2="94" y2="124" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="108" y1="98" x2="108" y2="124" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="122" y1="98" x2="122" y2="124" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="136" y1="98" x2="136" y2="124" stroke="currentColor" stroke-width="1.8"/>
+            <text x="115" y="142" text-anchor="middle" font-size="12" font-weight="700">4 long jumpers (20 cm)</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted">Center it looking through the front of <strong>Part 5</strong>, place 2 cardboard side stops, tape it from behind, and plug in its <strong>4 wires</strong>.</p>
+        </div>
+
+        <!-- Speaker -->
+        <div class="border border-[var(--border)] rounded-lg p-3 space-y-2 print-card">
+          <div class="flex items-center gap-2 font-black text-sm"><span class="ikea-badge">5</span> Speaker (buzzer)</div>
+          <svg viewBox="0 0 230 155" class="manual-svg w-full h-auto">
+            <rect x="20" y="16" width="190" height="100" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="115" cy="58" r="24" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="2"/>
+            <circle cx="115" cy="58" r="5" fill="none" stroke="var(--chart-2)" stroke-width="2.2"/>
+            <text x="115" y="29" text-anchor="middle" font-size="11" font-weight="800" class="warn-fill">✗ Do NOT block center</text>
+            <rect x="92" y="82" width="46" height="16" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="100" y1="98" x2="100" y2="118" stroke="currentColor" stroke-width="2"/>
+            <line x1="115" y1="98" x2="115" y2="108" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2,2"/>
+            <line x1="130" y1="98" x2="130" y2="118" stroke="currentColor" stroke-width="2"/>
+            <text x="92" y="132" text-anchor="middle" font-size="12" font-weight="800">S</text>
+            <text x="115" y="128" text-anchor="middle" font-size="11">NC</text>
+            <text x="138" y="132" text-anchor="middle" font-size="12" font-weight="800">-</text>
+            <text x="115" y="148" text-anchor="middle" font-size="12" font-weight="700">2 long jumpers (20 cm)</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted">Place it behind the speaker holes on <strong>Part 5</strong>, tape only its edges (leave the center hole clear), and connect <strong>S</strong> and <strong>-</strong> (middle pin stays unused).</p>
+        </div>
+
+        <!-- Joystick -->
+        <div class="border border-[var(--border)] rounded-lg p-3 space-y-2 print-card">
+          <div class="flex items-center gap-2 font-black text-sm"><span class="ikea-badge">4</span> Joystick</div>
+          <svg viewBox="0 0 230 155" class="manual-svg w-full h-auto">
+            <rect x="18" y="54" width="194" height="10" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/>
+            <path d="M95,24 Q115,14 135,24 L131,32 L99,32 Z" fill="currentColor"/>
+            <rect x="111" y="32" width="8" height="22" fill="currentColor"/>
+            <rect x="75" y="64" width="80" height="14" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <line x1="155" y1="71" x2="182" y2="71" stroke="currentColor" stroke-width="2"/>
+            <text x="184" y="75" font-size="12" font-weight="800">Pins</text>
+            <polyline points="56,64 56,98 174,98 174,64" fill="none" stroke="var(--chart-1)" stroke-width="3"/>
+            <text x="115" y="118" text-anchor="middle" font-size="12" font-weight="800">Bridge or zip ties</text>
+            <text x="115" y="134" text-anchor="middle" font-size="11">(prevents flexing on click)</text>
+            <text x="115" y="150" text-anchor="middle" font-size="12" font-weight="700">5 long jumpers (20 cm)</text>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted">Insert from below <strong>Part 4</strong> (pins facing backward), secure with zip ties or a cardboard bridge so it does not sink when pressing fire, snap the cap back on, and connect its <strong>5 wires</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 8: WIRE & CLOSE ==================== -->
+    <section class="booklet-page bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-4 sm:p-6 space-y-4" data-page="10">
+      <div class="flex items-center gap-3 border-b-2 border-[var(--border)] pb-3 print-ink">
+        <span class="text-4xl font-black leading-none">8</span>
+        <div>
+          <h2 class="text-lg sm:text-xl font-black">Connect wires, slide drawer & close</h2>
+          <p class="text-xs text-[var(--muted-foreground)] print-muted flex flex-wrap items-center gap-1.5 mt-0.5">
+            <span>Final parts:</span>
+            <span class="ikea-badge">9</span><span class="ikea-badge">10</span><span class="ikea-badge">11</span>
+            <span>+ 6×AA battery pack</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        <div class="md:col-span-2 border border-[var(--border)] rounded-lg p-3 print-card">
+          <svg viewBox="0 0 430 250" class="manual-svg w-full h-auto">
+            <text x="90" y="18" text-anchor="middle" font-size="12" font-weight="800">Quick wiring map</text>
+            <rect x="12" y="30" width="156" height="44" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/>
+            <text x="90" y="48" text-anchor="middle" font-size="12" font-weight="800">Joystick (Part 4)</text>
+            <text x="90" y="65" text-anchor="middle" font-size="12" class="mono">A0 · A1 · 10 (+5V/GND)</text>
+
+            <rect x="12" y="84" width="156" height="44" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/>
+            <text x="90" y="102" text-anchor="middle" font-size="12" font-weight="800">Screen (Part 5)</text>
+            <text x="90" y="119" text-anchor="middle" font-size="12" class="mono">20 SDA · 21 SCL (+5V/GND)</text>
+
+            <rect x="12" y="138" width="156" height="44" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/>
+            <text x="90" y="156" text-anchor="middle" font-size="12" font-weight="800">Buzzer (Part 5)</text>
+            <text x="90" y="173" text-anchor="middle" font-size="12" class="mono">S → pin 8 · - → GND</text>
+
+            <rect x="12" y="192" width="156" height="44" rx="4" fill="var(--chart-1)" fill-opacity="0.12" stroke="currentColor" stroke-width="1.6"/>
+            <text x="90" y="210" text-anchor="middle" font-size="12" font-weight="800">Breadboard rails</text>
+            <text x="90" y="227" text-anchor="middle" font-size="12">5V & GND from Arduino</text>
+
+            <line x1="184" y1="14" x2="184" y2="238" stroke="currentColor" stroke-width="1" stroke-dasharray="4,4" opacity="0.4"/>
+
+            <text x="308" y="18" text-anchor="middle" font-size="12" font-weight="800">Slide drawer & close back</text>
+            <polygon points="246,34 344,24 344,218 246,228" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-width="2"/>
+            <polygon points="246,34 344,24 344,36 246,46" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.5"/>
+            <polygon points="196,196 276,220 330,202 250,178" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="196,162 196,196 276,220 276,186" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <line x1="238" y1="208" x2="266" y2="200" stroke="var(--chart-1)" stroke-width="2.5" stroke-dasharray="4,2"/>
+            <polygon points="270,199 261,197 263,205" class="accent-fill"/>
+            <polygon points="362,48 418,40 418,166 362,174" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <line x1="358" y1="108" x2="336" y2="110" stroke="var(--chart-1)" stroke-width="2.5" stroke-dasharray="4,2"/>
+            <polygon points="332,110 340,106 341,114" class="accent-fill"/>
+            <rect x="192" y="102" width="42" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <text x="213" y="121" text-anchor="middle" font-size="12" font-weight="800">6×AA</text>
+            <path d="M213,132 C 213,154 222,162 232,168" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3,2"/>
+            <circle cx="236" cy="228" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="236" y="232" text-anchor="middle" font-size="12" font-weight="800">9</text>
+            <circle cx="206" cy="146" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="206" y="150" text-anchor="middle" font-size="12" font-weight="800">10</text>
+            <circle cx="390" cy="60" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="390" y="64" text-anchor="middle" font-size="12" font-weight="800">11</text>
+            <circle cx="295" cy="34" r="11" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="295" y="38" text-anchor="middle" font-size="12" font-weight="800">12</text>
+          </svg>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="border border-[var(--border)] rounded-lg p-3 space-y-1.5 print-card">
+            <ol class="list-decimal pl-4 space-y-1.5 text-[var(--muted-foreground)] print-muted">
+              <li>Bundle the wires into 2 neat groups with masking tape so they do not tangle.</li>
+              <li>With the drawer (<strong>Part 9 + 10</strong>) pulled out, wire everything according to the map on the left.</li>
+              <li>Slide the drawer back in along the floor, tucking excess wire into the open upper space.</li>
+              <li>Test everything first over <strong>USB</strong> (with batteries disconnected).</li>
+              <li>Seat <strong>Part 11</strong> against the stops and <strong>Part 12</strong>, fasten it with Velcro or a pull tab, unplug USB, and plug the <strong>6×AA pack</strong> in the back. Done!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="stepFooter" class="no-print flex items-center justify-between gap-3 pt-1 pb-6">
+      <button id="btnPrev" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        ← Previous
+      </button>
+      <span id="pageIndicator" class="text-xs font-mono text-[var(--muted-foreground)]">Page 1 of 11</span>
+      <button id="btnNext" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        Next →
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const pages = Array.from(document.querySelectorAll('.booklet-page'));
+      const pills = Array.from(document.querySelectorAll('.nav-pill'));
+      const btnModeStep = document.getElementById('btnModeStep');
+      const btnModeAll = document.getElementById('btnModeAll');
+      const btnPrint = document.getElementById('btnPrint');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const pageIndicator = document.getElementById('pageIndicator');
+      const stepFooter = document.getElementById('stepFooter');
+      const pageNav = document.getElementById('pageNav');
+      const checkboxes = Array.from(document.querySelectorAll('.piece-chk'));
+      const cutProgress = document.getElementById('cutProgress');
+
+      let currentPage = 0;
+      let stepMode = true;
+
+      function applyView() {
+        pages.forEach((el, idx) => {
+          if (!stepMode || idx === currentPage) el.classList.remove('page-hidden');
+          else el.classList.add('page-hidden');
+        });
+
+        pills.forEach((pill, idx) => {
+          const active = stepMode && idx === currentPage;
+          pill.classList.toggle('bg-[var(--primary)]', active);
+          pill.classList.toggle('text-[var(--primary-foreground)]', active);
+          pill.classList.toggle('bg-[var(--card)]', !active);
+          pill.classList.toggle('text-[var(--foreground)]', !active);
+        });
+
+        btnModeStep.classList.toggle('bg-[var(--primary)]', stepMode);
+        btnModeStep.classList.toggle('text-[var(--primary-foreground)]', stepMode);
+        btnModeStep.classList.toggle('bg-[var(--card)]', !stepMode);
+        btnModeStep.classList.toggle('text-[var(--foreground)]', !stepMode);
+
+        btnModeAll.classList.toggle('bg-[var(--primary)]', !stepMode);
+        btnModeAll.classList.toggle('text-[var(--primary-foreground)]', !stepMode);
+        btnModeAll.classList.toggle('bg-[var(--card)]', stepMode);
+        btnModeAll.classList.toggle('text-[var(--foreground)]', stepMode);
+
+        stepFooter.classList.toggle('page-hidden', !stepMode);
+        pageNav.classList.toggle('page-hidden', !stepMode);
+
+        btnPrev.disabled = (currentPage === 0);
+        btnNext.disabled = (currentPage === pages.length - 1);
+        pageIndicator.textContent = `Page ${currentPage + 1} of ${pages.length}`;
+      }
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          currentPage = Number(pill.dataset.goto);
+          stepMode = true;
+          applyView();
+        });
+      });
+
+      btnModeStep.addEventListener('click', () => {
+        stepMode = true;
+        applyView();
+      });
+
+      btnModeAll.addEventListener('click', () => {
+        stepMode = false;
+        applyView();
+      });
+
+      btnPrev.addEventListener('click', () => {
+        if (currentPage > 0) {
+          currentPage--;
+          applyView();
+        }
+      });
+
+      btnNext.addEventListener('click', () => {
+        if (currentPage < pages.length - 1) {
+          currentPage++;
+          applyView();
+        }
+      });
+
+      btnPrint.addEventListener('click', () => {
+        window.print();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!stepMode) return;
+        if (e.key === 'ArrowRight' && currentPage < pages.length - 1) {
+          currentPage++;
+          applyView();
+        } else if (e.key === 'ArrowLeft' && currentPage > 0) {
+          currentPage--;
+          applyView();
+        }
+      });
+
+      function updateChecklist() {
+        const done = checkboxes.filter((c) => c.checked).length;
+        cutProgress.textContent = `${done} / ${checkboxes.length} ready`;
+      }
+      checkboxes.forEach((chk) => chk.addEventListener('change', updateChecklist));
+
+      applyView();
+      updateChecklist();
+    })();
+  </script>
+</body>
+</html>
